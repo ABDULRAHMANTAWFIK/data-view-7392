@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>FAWRY | MIVIDA — Operations Intelligence</title>
+<style>
+:root{
+  --navy:#0a1e3c; --navy2:#0e2a52; --navy3:#123363;
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef1f6; --line:#dde3ec;
+  --ink:#12233d; --ink2:#54657d; --ink3:#8494ab;
+  --teal:#0e7c7b; --teal-bright:#12a19e; --teal-soft:#e2f2f1;
+  --gold:#b98a1d; --gold-bright:#d4a017; --gold-soft:#faf1da;
+  --red:#b3402e; --red-soft:#fbeae6;
+  --green:#1e7d4f; --green-soft:#e4f3ea;
+  --shadow:0 1px 2px rgba(10,30,60,.05),0 8px 24px -12px rgba(10,30,60,.12);
+  --shadow-lg:0 24px 60px -18px rgba(10,30,60,.35);
+  --radius:14px;
+  --font:"IBM Plex Sans Arabic","Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#081426; --surface:#0d213f; --surface2:#12294d; --line:#1e3a63;
+  --ink:#eaf0f8; --ink2:#a9bcd4; --ink3:#7186a3;
+  --teal-soft:#0d2f36; --gold-soft:#2c2410; --red-soft:#331a14; --green-soft:#0f2c1e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+a{color:var(--teal)}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.1px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- Splash ---------- */
+#splash{position:fixed;inset:0;z-index:200;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s ease;color:#fff}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .brand-en{font-size:26px;font-weight:800;letter-spacing:2px;direction:ltr}
+#splash .brand-en span{color:var(--gold-bright)}
+#splash .brand-sub{color:#9db4d4;font-size:14px;letter-spacing:1px}
+#splash .bar{width:180px;height:3px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--teal-bright),var(--gold-bright));border-radius:99px;animation:load 1s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(120%)}to{transform:translateX(-320%)}}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+aside{width:248px;flex:0 0 248px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#dbe6f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:60;transition:width .25s ease,flex-basis .25s ease,transform .25s ease}
+aside .brand{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+aside .brand .en{font-size:19px;font-weight:800;letter-spacing:1.5px;direction:ltr;text-align:right;color:#fff}
+aside .brand .en b{color:var(--gold-bright);font-weight:800}
+aside .brand .ar{font-size:12.5px;color:#93a9c9;margin-top:2px}
+aside nav{padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+aside nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#b9cbe4;font-size:14.5px;font-weight:600;text-align:right;transition:background .15s,color .15s;min-height:2.75rem}
+aside nav button svg{flex:0 0 20px}
+aside nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+aside nav button.active{background:linear-gradient(90deg,rgba(18,161,158,.28),rgba(18,161,158,.08));color:#fff;box-shadow:inset 3px 0 0 var(--teal-bright)}
+aside .side-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#7e96b8;line-height:1.7}
+aside .collapse-btn{margin:0 12px 12px;padding:9px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:transparent;color:#b9cbe4;font-size:13px}
+aside.collapsed{width:74px;flex-basis:74px}
+aside.collapsed .brand .ar,aside.collapsed nav button span,aside.collapsed .side-foot,aside.collapsed .brand .en{display:none}
+aside.collapsed nav button{justify-content:center}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.scrim{display:none}
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:20px;margin:0;font-weight:800}
+.topbar .sub{color:var(--ink2);font-size:12.5px}
+.topbar .spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.icon-btn:hover{color:var(--teal);border-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:600;transition:.15s;min-height:2.5rem}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-bright);color:#fff}
+.btn.gold{background:var(--gold-bright);border-color:var(--gold-bright);color:#231a00}
+#menuBtn{display:none}
+
+/* ---------- Filter bar ---------- */
+.filters{margin:18px 22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.filters .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fgroup{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
+.fgroup label{font-size:12px;font-weight:700;color:var(--ink2)}
+.fgroup input[type="date"],.fgroup input[type="search"]{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px;width:100%}
+.fgroup input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:transparent}
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px;min-height:2.5rem}
+.dd-btn .cnt{background:var(--teal);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:1.7;font-weight:700}
+.dd-panel{position:absolute;top:calc(100% + 6px);right:0;min-width:250px;max-width:320px;max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:8px;z-index:80;display:none}
+.dd.open .dd-panel{display:block}
+.dd-panel label{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;font-size:13.5px;color:var(--ink);cursor:pointer;font-weight:500;min-height:2.25rem}
+.dd-panel label:hover{background:var(--surface2)}
+.dd-panel input[type="checkbox"]{width:17px;height:17px;accent-color:var(--teal)}
+.dd-panel .dd-all{border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:4px;font-weight:700}
+.active-filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.active-filters:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:3px 6px 3px 11px;font-size:12.5px;font-weight:600}
+.chip button{border:0;background:rgba(14,124,123,.15);color:inherit;width:20px;height:20px;min-height:20px;border-radius:50%;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.result-line{margin-top:10px;font-size:13px;color:var(--ink2)}
+.result-line b{color:var(--ink)}
+
+/* ---------- Content ---------- */
+.content{padding:18px 22px 30px;display:flex;flex-direction:column;gap:18px}
+.view{display:none;flex-direction:column;gap:18px}
+.view.active{display:flex;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--teal)}
+.kpi.gold::before{background:var(--gold-bright)}
+.kpi .ic{width:38px;height:38px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi.gold .ic{background:var(--gold-soft);color:var(--gold)}
+.kpi .v{font-size:24px;font-weight:800;line-height:1.25}
+.kpi .v small{font-size:12px;color:var(--ink2);font-weight:600}
+.kpi .t{font-size:13px;color:var(--ink2);font-weight:600;margin-top:2px}
+.kpi .d{font-size:12px;color:var(--ink3);margin-top:3px}
+
+/* Cards & charts */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}
+.card h3{margin:0 0 2px;font-size:15.5px;font-weight:800}
+.card .hint{font-size:12.5px;color:var(--ink3);margin-bottom:12px}
+.card .foot{font-size:12px;color:var(--ink3);margin-top:10px}
+.hbars{display:flex;flex-direction:column;gap:9px}
+.hbar{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:10px;align-items:center;cursor:pointer;border:0;background:none;padding:5px 6px;border-radius:8px;text-align:right;width:100%;font-family:inherit;color:var(--ink)}
+.hbar:hover{background:var(--surface2)}
+.hbar .lbl{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal-bright));transition:width .5s ease}
+.hbar.goldbar .fill{background:linear-gradient(90deg,var(--gold),var(--gold-bright))}
+.hbar .val{font-size:13px;font-weight:700;white-space:nowrap}
+.hbar .val small{color:var(--ink3);font-weight:500}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:170px}
+.donut-legend button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:5px 6px;border-radius:8px;cursor:pointer;font-family:inherit;color:var(--ink);font-size:13px;text-align:right;min-height:2rem}
+.donut-legend button:hover{background:var(--surface2)}
+.dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px}
+.donut-legend .lv{margin-inline-start:auto;font-weight:700}
+.donut-legend .lp{color:var(--ink3);font-size:12px}
+svg text{font-family:var(--font)}
+.chart-tip{position:fixed;z-index:300;pointer-events:none;background:var(--navy);color:#fff;border-radius:9px;padding:7px 11px;font-size:12.5px;line-height:1.6;box-shadow:var(--shadow-lg);opacity:0;transition:opacity .12s;max-width:260px}
+.chart-tip.show{opacity:1}
+.chart-tip b{color:var(--gold-bright)}
+
+/* Insights */
+.insights{display:flex;flex-direction:column;gap:10px}
+.insight{display:flex;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+[data-theme="dark"] .insight{background:var(--surface2)}
+.insight .ic{flex:0 0 34px;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--teal-soft);color:var(--teal)}
+.insight.warn .ic{background:var(--gold-soft);color:var(--gold)}
+.insight p{margin:0;font-size:13.5px}
+.insight p b{font-weight:800}
+
+/* Table */
+.table-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.table-tools .spacer{flex:1}
+.table-tools select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
+thead th{background:var(--navy);color:#e8effa;text-align:right;padding:11px 12px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
+thead th:hover{background:var(--navy3)}
+thead th .arr{color:var(--gold-bright);font-size:11px}
+tbody td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;max-width:300px}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:var(--teal-soft)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+tbody tr:nth-child(even):hover{background:var(--teal-soft)}
+td.money{font-weight:800;color:var(--navy);white-space:nowrap}
+[data-theme="dark"] td.money{color:var(--gold-bright)}
+td .cmt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:170px}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.paid{background:var(--green-soft);color:var(--green)}
+.badge.res{background:var(--teal-soft);color:var(--teal)}
+.badge.plan{background:var(--gold-soft);color:var(--gold)}
+.badge.grey{background:var(--surface2);color:var(--ink2)}
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.pager button{min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:9px;color:var(--ink);font-weight:600}
+.pager button.cur{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager .info{font-size:13px;color:var(--ink2);margin-inline-start:auto}
+.op-cards{display:none;flex-direction:column;gap:10px}
+.op-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);cursor:pointer;text-align:right;width:100%;font-family:inherit;color:var(--ink)}
+.op-card .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.op-card .amt{font-weight:800;font-size:16px;color:var(--navy)}
+[data-theme="dark"] .op-card .amt{color:var(--gold-bright)}
+.op-card .meta{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.8}
+.empty{padding:44px 20px;text-align:center;color:var(--ink2)}
+.empty .big{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px}
+
+/* Drawer */
+.drawer-scrim{position:fixed;inset:0;background:rgba(6,17,36,.5);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(480px,94vw);background:var(--surface);color:var(--ink);z-index:95;box-shadow:var(--shadow-lg);transform:translateX(-110%);transition:transform .3s ease;overflow-y:auto;padding:0 0 30px}
+[dir="rtl"] .drawer{transform:translateX(-110%)}
+.drawer.show{transform:none!important}
+.drawer header{position:sticky;top:0;background:var(--navy);color:#fff;padding:18px 20px;z-index:2}
+.drawer header .case{font-size:19px;font-weight:800}
+.drawer header .wo{color:#9db4d4;font-size:13px}
+.drawer header button{position:absolute;top:14px;inset-inline-end:14px;background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:10px;font-size:17px}
+.drawer .amt-band{margin:16px 20px 0;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold-bright) 40%,transparent);border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center}
+.drawer .amt-band .v{font-size:21px;font-weight:800}
+.dgroup{margin:18px 20px 0}
+.dgroup h4{margin:0 0 9px;font-size:13px;color:var(--teal);font-weight:800;border-bottom:1px solid var(--line);padding-bottom:6px}
+.drow{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:13.5px}
+.drow .k{color:var(--ink2);flex:0 0 38%}
+.drow .val{font-weight:600;text-align:left;word-break:break-word}
+.drow .val.empty-v{color:var(--ink3);font-weight:400}
+.comment-box{background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.9}
+.comment-box.orig{font-size:12.5px;color:var(--ink2)}
+
+/* Services */
+table.mini{min-width:0;font-size:13.5px}
+table.mini thead th{background:var(--surface2);color:var(--ink);position:static;cursor:default}
+table.mini tbody tr{cursor:pointer}
+
+/* Footer note */
+.foot-note{font-size:12px;color:var(--ink3);text-align:center;padding:4px 0 10px}
+
+/* Print */
+#printSheet{display:none}
+@media print{
+  body{background:#fff}
+  aside,.topbar,.filters,.content,.drawer,.drawer-scrim,#splash,.chart-tip{display:none!important}
+  #printSheet{display:block!important;color:#12233d;font-family:var(--font);padding:10px}
+  #printSheet h1{font-size:21px;margin:0 0 2px}
+  #printSheet h2{font-size:16px;margin:20px 0 8px;border-bottom:2px solid #0e7c7b;padding-bottom:5px}
+  #printSheet table{min-width:0;font-size:12.5px}
+  #printSheet thead th{background:#0a1e3c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  #printSheet .pk div{border:1px solid #dde3ec;border-radius:10px;padding:10px 12px}
+  #printSheet .pk b{font-size:19px;display:block}
+  #printSheet li{margin-bottom:5px;font-size:13.5px}
+}
+
+@media (max-width:1240px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  .grid2,.grid21,.grid3{grid-template-columns:1fr}
+  aside{position:fixed;top:0;bottom:0;inset-inline-start:0;transform:translateX(110%);width:250px;flex-basis:250px}
+  [dir="rtl"] aside{transform:translateX(110%)}
+  aside.open{transform:none;box-shadow:var(--shadow-lg)}
+  aside.collapsed{width:250px;flex-basis:250px}
+  aside.collapsed .brand .ar,aside.collapsed nav button span,aside.collapsed .side-foot,aside.collapsed .brand .en{display:block}
+  aside.collapsed nav button{justify-content:flex-start}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(6,17,36,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  #menuBtn{display:inline-flex}
+  aside .collapse-btn{display:none}
+  .content{padding:14px 12px 26px}
+  .filters{margin:14px 12px 0}
+  .topbar{padding:10px 12px}
+  .table-wrap{display:none}
+  .op-cards{display:flex}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:480px){.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div class="brand-en">FAWRY <span>|</span> MIVIDA</div>
+  <div class="brand-sub">OPERATIONS INTELLIGENCE</div>
+  <div class="bar"><i></i></div>
+  <div style="font-size:13px;color:#9db4d4">جارٍ تحميل بيانات العمليات…</div>
+</div>
+
+<div class="app">
+  <div class="scrim" id="scrim"></div>
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="en">FAWRY <b>|</b> MIVIDA</div>
+      <div class="ar">منصة ذكاء العمليات — Operations Intelligence</div>
+    </div>
+    <nav id="mainNav">
+      <button data-view="dashboard" class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة المعلومات</span></button>
+      <button data-view="operations"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>سجل العمليات</span></button>
+      <button data-view="services"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>تحليل الخدمات</span></button>
+    </nav>
+    <button class="collapse-btn" id="collapseBtn">طي القائمة</button>
+    <div class="side-foot">مصدر البيانات: تقرير Fawry — Mivida Scheduled<br><span class="num" id="sideMeta"></span></div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div>
+        <h1 id="viewTitle">لوحة المعلومات التنفيذية</h1>
+        <div class="sub" id="viewSub">نظرة شاملة على عمليات الصيانة المدفوعة — مشروع ميفيدا</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="themeBtn" title="الوضع الداكن / الفاتح"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>المظهر</button>
+      <button class="btn" id="csvBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>تصدير CSV</button>
+      <button class="btn gold" id="printBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>تنزيل الملخص التنفيذي</button>
+    </div>
+
+    <section class="filters" aria-label="فلاتر البحث">
+      <div class="row">
+        <div class="fgroup" style="flex:1.4;min-width:190px"><label for="q">بحث فوري (رقم حالة، أمر عمل، وصف…)</label><input type="search" id="q" placeholder="ابحث في كل الحقول…"></div>
+        <div class="fgroup"><label for="dFrom">تاريخ الإنشاء — من</label><input type="date" id="dFrom"></div>
+        <div class="fgroup"><label for="dTo">تاريخ الإنشاء — إلى</label><input type="date" id="dTo"></div>
+        <div class="fgroup"><label>نوع الخدمة</label><div class="dd" data-dd="stypes"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup"><label>التصنيف الفرعي</label><div class="dd" data-dd="subs"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup"><label>كود المشكلة</label><div class="dd" data-dd="probs"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup"><label>حالة الدفع</label><div class="dd" data-dd="pays"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup"><label>حالة الإغلاق</label><div class="dd" data-dd="closes"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup"><label>مقدم الخدمة</label><div class="dd" data-dd="provs"><button type="button" class="dd-btn">الكل <span class="cnt" hidden></span></button><div class="dd-panel"></div></div></div>
+        <div class="fgroup" style="flex:0 0 auto;min-width:120px"><label>&nbsp;</label><button class="btn" id="clearBtn" style="justify-content:center">مسح كل الفلاتر</button></div>
+      </div>
+      <div class="active-filters" id="activeChips"></div>
+      <div class="result-line" id="resultLine"></div>
+    </section>
+
+    <div class="content">
+      <!-- ===== Dashboard ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpis" id="kpis"></div>
+        <div class="grid21">
+          <div class="card"><h3>التوزيع الزمني للعمليات والمبالغ</h3><div class="hint">عدد العمليات (أعمدة) وإجمالي المبالغ (خط) حسب شهر إنشاء الحالة — مرّر فوق أي شهر للتفاصيل</div><div id="chTime"></div></div>
+          <div class="card"><h3>توزيع حالات العمليات</h3><div class="hint">حسب كود الحل (Resolution Code) — اضغط على أي حالة للتصفية</div><div id="chStatus"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>أكثر الخدمات تكرارًا</h3><div class="hint">حسب التصنيف الفرعي (Sub Type) — اضغط على أي خدمة لعرض عملياتها</div><div id="chTopSub"></div></div>
+          <div class="card"><h3>إجمالي المبالغ حسب نوع الخدمة</h3><div class="hint">حسب Service Type كما هو مسجل في المصدر — اضغط للتصفية</div><div id="chAmtType"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>توزيع العمليات حسب نوع الخدمة</h3><div class="hint">Service Type — السجلات بلا نوع خدمة مسجل تظهر في فئة «غير مُدخل»</div><div id="chTypeDonut"></div></div>
+          <div class="card"><h3>اكتمال البيانات</h3><div class="hint">نسبة السجلات المعبّأة لكل حقل رئيسي ضمن النتائج الحالية</div><div id="chComplete"></div></div>
+        </div>
+        <div class="card"><h3>أبرز المؤشرات والتحليلات</h3><div class="hint">استنتاجات محسوبة مباشرة من البيانات المعروضة حاليًا — تتحدث مع الفلاتر</div><div class="insights" id="insights"></div></div>
+      </section>
+
+      <!-- ===== Operations ===== -->
+      <section class="view" id="view-operations">
+        <div class="card">
+          <div class="table-tools">
+            <h3 style="margin:0">سجل العمليات</h3>
+            <span class="hint" style="margin:0" id="tblCount"></span>
+            <div class="spacer"></div>
+            <label style="font-size:13px;color:var(--ink2)">الصفوف: <select id="pageSize"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
+            <div class="dd" data-dd="cols" style="min-width:170px"><button type="button" class="dd-btn">إظهار / إخفاء الأعمدة</button><div class="dd-panel" id="colPanel"></div></div>
+            <button class="btn" id="xlsBtn">تصدير Excel</button>
+            <button class="btn primary" id="csvBtn2">تصدير CSV</button>
+          </div>
+          <div style="height:13px"></div>
+          <div class="table-wrap"><table id="opsTable"><thead></thead><tbody></tbody></table></div>
+          <div class="op-cards" id="opCards"></div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+
+      <!-- ===== Services ===== -->
+      <section class="view" id="view-services">
+        <div class="grid2">
+          <div class="card"><h3>توزيع أنواع المشكلات</h3><div class="hint">حسب Problem Code Name — اضغط على أي مشكلة لعرض عملياتها</div><div id="chProb"></div></div>
+          <div class="card"><h3>المبالغ الشهرية — اتجاه القيمة</h3><div class="hint">إجمالي قيمة العمليات حسب شهر إنشاء الحالة</div><div id="chArea"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>الأكثر استهلاكًا للتكلفة</h3><div class="hint">التصنيفات الفرعية الأعلى من حيث إجمالي المبالغ — اضغط للتصفية</div><div id="chCostSub"></div></div>
+          <div class="card"><h3>الأقل تكرارًا</h3><div class="hint">التصنيفات الفرعية الأقل عددًا ضمن النتائج الحالية</div><div id="chLeastSub"></div></div>
+        </div>
+        <div class="card"><h3>مقارنة الخدمات — التصنيفات الفرعية</h3><div class="hint">العدد، إجمالي المبالغ، المتوسط، وأعلى عملية لكل تصنيف — اضغط على أي صف لعرض عملياته</div><div style="overflow-x:auto"><table class="mini" id="svcTable"><thead><tr><th>التصنيف الفرعي</th><th>العمليات</th><th>إجمالي المبالغ</th><th>متوسط العملية</th><th>أعلى عملية</th><th>الحصة من الإجمالي</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>مقارنة أنواع الخدمات (Service Type)</h3><div class="hint">العدد والإجمالي والمتوسط لكل نوع خدمة مسجل</div><div style="overflow-x:auto"><table class="mini" id="typeTable"><thead><tr><th>نوع الخدمة</th><th>العمليات</th><th>إجمالي المبالغ</th><th>متوسط العملية</th><th>الحصة من الإجمالي</th></tr></thead><tbody></tbody></table></div></div>
+      </section>
+
+      <div class="foot-note">جميع الأرقام محسوبة مباشرة من سجلات التقرير الأصلي (198 عملية) دون أي تعديل على القيم أو المعرفات أو التواريخ. عمودا Status الأصليان محفوظان كحقلين منفصلين: حالة الدفع وحالة الإغلاق.</div>
+    </div>
+  </main>
+</div>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="تفاصيل العملية"></aside>
+<div class="chart-tip" id="tip"></div>
+<div id="printSheet"></div>
+<script>
+"use strict";
+/* ================= البيانات (مضمّنة محليًا من ملف التقرير الأصلي) ================= */
+const RAW = [{"i":1,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00037223","stype":"Supply AC Board CCD","sub":"Inside Unit- Plumbing - General checkup - Paid","prob":null,"proj":null,"loc":null,"price":20884.8,"pdate":null,"pdt":"01/06/2025 14:30","created":"11/05/2025","expclose":"22/05/2025 17:00","comment":"تم تعديل خط الصرف وتم التاكيد مع العميل","commentAr":"تعديل خط الصرف","case":1618585},{"i":2,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00038336","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit- Plumbing – General checkup - Paid","prob":null,"proj":null,"loc":null,"price":11510,"pdate":null,"pdt":"01/06/2025 14:30","created":"20/05/2025","expclose":"29/05/2025 15:07","comment":null,"commentAr":null,"case":"01636331"},{"i":3,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00110066","stype":"Install Lamp","sub":"Inside Unit -Plumbing-Water leakage from AC","prob":null,"proj":null,"loc":null,"price":250,"pdate":"28/09/2025","pdt":null,"created":"27/09/2025","expclose":"06/10/2025 17:00","comment":"تغيير خرطوم تكييف","commentAr":"تغيير خرطوم تكييف","case":2019730},{"i":4,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00130399","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":null,"proj":null,"loc":null,"price":305,"pdate":"11/10/2025","pdt":null,"created":"11/10/2025","expclose":"20/10/2025 17:00","comment":null,"commentAr":null,"case":"02058238"},{"i":5,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00140608","stype":"Supply and Install GB suspended ceiling, including it's paints up to 1 m","sub":"FM – Payment Collection – Blocked Units","prob":null,"proj":null,"loc":null,"price":20280,"pdate":null,"pdt":"21/10/2025 10:52","created":"20/10/2025","expclose":"23/10/2025 15:05","comment":"damage report - leakage caused damage in CH civil works","commentAr":"تلفيات في أعمال CH المدنية بسبب تسريب","case":"02072382"},{"i":6,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00141513","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":305,"pdate":"21/10/2025","pdt":null,"created":"21/10/2025","expclose":"23/10/2025 17:00","comment":null,"commentAr":null,"case":"02073231"},{"i":7,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00141557","stype":"Supply and Install AC's Cover","sub":"Inside Unit - Civil- Facade repaint","prob":null,"proj":null,"loc":null,"price":2770,"pdate":null,"pdt":"21/10/2025 17:01","created":"20/10/2025","expclose":"29/10/2025 16:33","comment":"تم عمل فتحة كور كما هو موضح بالصور","commentAr":"عمل فتحة كور","case":"02072618"},{"i":8,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00145964","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":915,"pdate":"25/10/2025","pdt":null,"created":"25/10/2025","expclose":"28/10/2025 17:00","comment":null,"commentAr":null,"case":"02080375"},{"i":9,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00149832","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit -Plumbing - Leakage from toilet basin","prob":null,"proj":null,"loc":null,"price":250,"pdate":"28/10/2025","pdt":null,"created":"27/10/2025","expclose":"30/10/2025 13:20","comment":"تركيب شطافة","commentAr":"تركيب شطافة","case":"02083113"},{"i":10,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00163727","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":610,"pdate":"03/11/2025","pdt":null,"created":"03/11/2025","expclose":"06/11/2025 17:00","comment":null,"commentAr":null,"case":"02094720"},{"i":11,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00175588","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":610,"pdate":"14/11/2025","pdt":null,"created":"14/11/2025","expclose":"18/11/2025 17:00","comment":"تم ارسال الفني وتم تسليك السدد وتم التواصل مع العميل والتاكيد بذالك","commentAr":"تسليك السدد","case":"02111243"},{"i":12,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00176398","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":915,"pdate":"16/11/2025","pdt":null,"created":"15/11/2025","expclose":"18/11/2025 17:00","comment":null,"commentAr":null,"case":"02112469"},{"i":13,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00187939","stype":"Install Door Handle","sub":"Inside Unit -Aluminum- Door/Window doesnt close properly","prob":null,"proj":null,"loc":null,"price":250,"pdate":null,"pdt":"26/11/2025 20:05","created":"26/11/2025","expclose":"01/12/2025 16:48","comment":"تم استلام الريست وتم التواصل وسيتم ارسال الريست للمحل ","commentAr":"استلام الريست وإرساله إلى المحل","case":"02129474"},{"i":14,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00189232","stype":"Installing Curtain","sub":"Inside Unit -Plumbing - Leakage from hand mixer","prob":null,"proj":null,"loc":null,"price":250,"pdate":"27/11/2025","pdt":null,"created":"27/11/2025","expclose":"02/12/2025 17:00","comment":null,"commentAr":null,"case":"02131204"},{"i":15,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00225421","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":305,"pdate":"21/12/2025","pdt":null,"created":"21/12/2025","expclose":"24/12/2025 16:00","comment":"تم تسليك البلاعه وتم التواصل ","commentAr":"تسليك البلاعة","case":"02164656"},{"i":16,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00231494","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":610,"pdate":"25/12/2025","pdt":null,"created":"25/12/2025","expclose":"30/12/2025 09:17","comment":null,"commentAr":null,"case":"02169623"},{"i":17,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00232124","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":610,"pdate":"25/12/2025","pdt":null,"created":"25/12/2025","expclose":"30/12/2025 16:50","comment":" تم ارسال الفني وتم تسليك عدد بلاعتين وتم تحصيل وتم التاكيد مع العميل بذالك ","commentAr":"تسليك بلاعتين","case":"02170696"},{"i":18,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00249358","stype":null,"sub":"Inside Unit -Plumbing - Leakage from wash basin","prob":null,"proj":null,"loc":null,"price":250,"pdate":"01/01/2026","pdt":null,"created":"01/01/2026","expclose":"06/01/2026 16:34","comment":null,"commentAr":null,"case":"02178059"},{"i":19,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00258449","stype":"Install External Electric Socket","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":305,"pdate":"06/01/2026","pdt":null,"created":"06/01/2026","expclose":"12/01/2026 17:00","comment":"تسليك بلاعة","commentAr":"تسليك بلاعة","case":"02182848"},{"i":20,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00267093","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit- Plumbing – General checkup - Paid","prob":null,"proj":null,"loc":null,"price":30664,"pdate":null,"pdt":"16/01/2026 09:54","created":"12/01/2026","expclose":"28/01/2026 17:00","comment":null,"commentAr":null,"case":"02188274"},{"i":21,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00317933","stype":null,"sub":"Inside Unit -AC- AC is total shutdown","prob":null,"proj":null,"loc":null,"price":200,"pdate":"07/02/2026","pdt":null,"created":"07/02/2026","expclose":"16/02/2026 17:00","comment":"  تم ارسال الفني وتم ربط عل سلك الكهرباء الخاص بالتكيف وتم تشغيله ","commentAr":"ربط سلك كهرباء التكييف وتشغيله","case":"02218515"},{"i":22,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00317966","stype":"Installing Electric Water Heater","sub":"Inside Unit -AC- AC is total shutdown","prob":null,"proj":null,"loc":null,"price":71,"pdate":"07/02/2026","pdt":null,"created":"07/02/2026","expclose":"16/02/2026 17:00","comment":null,"commentAr":null,"case":"02218515"},{"i":23,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00341176","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Technical Support-Plumbing-Leakage from any Plumbing Fixture","prob":null,"proj":null,"loc":null,"price":330,"pdate":null,"pdt":"19/02/2026 12:25","created":"19/02/2026","expclose":"02/03/2026 11:39","comment":"تسليك سدد","commentAr":"تسليك سدد","case":"02233851"},{"i":24,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00418089","stype":"Fix plumbing blockage","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":null,"loc":null,"price":737,"pdate":"15/03/2026","pdt":null,"created":"15/03/2026","expclose":"18/03/2026 17:00","comment":null,"commentAr":null,"case":"02260929"},{"i":25,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00428388","stype":"Door closure adjustment","sub":"FM-Inside unit-Carpentry- Supply and Install Wooden Door - Paid","prob":null,"proj":null,"loc":null,"price":299,"pdate":"21/03/2026","pdt":null,"created":"19/03/2026","expclose":"01/04/2026 17:00","comment":"تم ارسال الفني واتضح ان مروحه الفانا شغاله على ابطا بسرعه ","commentAr":"فحص مروحة الفانة — تعمل على أبطأ سرعة","case":"02265373"},{"i":26,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00512270","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":null,"loc":null,"price":200,"pdate":"30/04/2026","pdt":null,"created":"30/04/2026","expclose":"05/05/2026 14:51","comment":"تم ارسال الفني وتبين بان السلك محتاج يتربط عليه وتم تربيط السلك الخاص بالينيه وتشغيل الكهرباء وحاولنا التواصل مع العميل ","commentAr":"تربيط سلك اللينية وتشغيل الكهرباء","case":"02319994"},{"i":27,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00512273","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":null,"loc":null,"price":71,"pdate":"30/04/2026","pdt":null,"created":"30/04/2026","expclose":"05/05/2026 14:51","comment":null,"commentAr":null,"case":"02319994"},{"i":28,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00518768","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":"Plumbing","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"04/05/2026 19:00","created":"04/05/2026","expclose":"14/05/2026 17:00","comment":"تم ارسال الفني وتم منع التسريب وتم التاكيد مع العميل ","commentAr":"منع التسريب","case":"02326663"},{"i":29,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00559886","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":"Plumbing","proj":null,"loc":null,"price":299,"pdate":null,"pdt":"25/05/2026 14:39","created":"25/05/2026","expclose":"09/06/2026 16:30","comment":null,"commentAr":null,"case":"02366183"},{"i":30,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00595175","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Data Outlet","prob":"Electrical","proj":null,"loc":null,"price":9800,"pdate":null,"pdt":"08/06/2026 19:05","created":"08/06/2026","expclose":"18/06/2026 17:00","comment":" تم ارسال التيم وتم تركيب اليافطة وتم تشغيل الانوار وتم التاكيد مع العميل بذالك ","commentAr":"تركيب اليافطة وتشغيل الأنوار","case":"02402144"},{"i":31,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00611616","stype":null,"sub":"FM-Public -Lighting- building lighting not function","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"18/06/2026 16:35","created":"18/06/2026","expclose":"22/06/2026 09:01","comment":null,"commentAr":null,"case":"02431542"},{"i":32,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00615920","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":"Plumbing","proj":null,"loc":null,"price":660,"pdate":null,"pdt":"21/06/2026 15:01","created":"20/06/2026","expclose":"24/06/2026 16:31","comment":"تم  تسليك البلاعة وتطهير الجليستراب تم تحصيل قبل الاعمال ","commentAr":"تسليك البلاعة وتطهير الجليستراب","case":"02436769"},{"i":33,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00641544","stype":null,"sub":"FM – Payment Collection – Blocked Units","prob":"Emergency – Blocked units","proj":null,"loc":null,"price":6840,"pdate":null,"pdt":"12/07/2026 10:56","created":"30/06/2026","expclose":"02/08/2026 17:00","comment":null,"commentAr":null,"case":"02465080"},{"i":34,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00650033","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"05/07/2026 09:25","created":"05/07/2026","expclose":"16/07/2026 09:01","comment":" تم ارسال الفني وكان يوجد فيشه فيها مشكلة وتم فصل الفيش ومنع الماس ","commentAr":"فصل فيشة بها مشكلة ومنع الماس","case":"02480292"},{"i":35,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00661475","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":"Plumbing","proj":null,"loc":null,"price":330,"pdate":null,"pdt":"11/07/2026 17:58","created":"11/07/2026","expclose":"15/07/2026 09:01","comment":null,"commentAr":null,"case":"02501633"},{"i":36,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00672455","stype":null,"sub":"Inside Unit -Plumbing - Leakage from roof","prob":"Plumbing","proj":null,"loc":null,"price":200,"pdate":null,"pdt":"17/07/2026 16:59","created":"17/07/2026","expclose":"29/07/2026 09:01","comment":"تم ارسال التيم وتم التشيك وتم تنضيف فلاتر التكيف وتنضيف الوحدة الداخلية و الخارجية لوحدتين تكيف وتم تسليك صرف وحدتين تكيف وتم التاكيد مع العميل بذالك  ","commentAr":"تنظيف وصيانة وحدتي تكييف وتسليك صرفهما","case":"02521883"},{"i":37,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00672472","stype":null,"sub":"Inside Unit -Plumbing - Leakage from roof","prob":"Plumbing","proj":null,"loc":null,"price":1376,"pdate":null,"pdt":"17/07/2026 17:13","created":"17/07/2026","expclose":"29/07/2026 09:01","comment":null,"commentAr":null,"case":"02521883"},{"i":38,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00692892","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":"Plumbing","proj":null,"loc":null,"price":200,"pdate":null,"pdt":"28/07/2026 21:55","created":"28/07/2026","expclose":"09/08/2026 09:01","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02564544"},{"i":39,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00692895","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":"Plumbing","proj":null,"loc":null,"price":130,"pdate":null,"pdt":"28/07/2026 22:01","created":"28/07/2026","expclose":"09/08/2026 09:01","comment":null,"commentAr":null,"case":"02564544"},{"i":40,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00706699","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"01/08/2026 16:08","created":"01/08/2026","expclose":"12/08/2026 09:01","comment":" تم ارسال الفني وتم عمل ريستارت للوحه الخاصه بالكهرباء وتم التواصل والتاكيد مع العميل ","commentAr":"إعادة تشغيل لوحة الكهرباء","case":"02577128"},{"i":41,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00754116","stype":null,"sub":"FM-Inside Unit - Carpentry- Install door/window lock - Paid","prob":"Carpentry","proj":null,"loc":null,"price":299,"pdate":null,"pdt":"29/08/2026 11:14","created":"29/08/2026","expclose":"03/09/2026 09:01","comment":" تم ارسال الفني وتم توفير سليندر من خلال العميل وتم تركيبه وتم التواصل والتاكيد مع العميل ","commentAr":"تركيب سليندر وفّره العميل","case":"02671284"},{"i":42,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00766181","stype":null,"sub":"Inside Unit -AC- AC is working but not properly cooling","prob":"AC","proj":null,"loc":null,"price":299,"pdate":null,"pdt":"02/09/2026 10:20","created":"02/09/2026","expclose":"15/09/2026 09:01","comment":"تم ارسال الفني وتم تنظيف الوحده الخارجيه لتكييف وتم التاكيد مع العميل ","commentAr":"تنظيف الوحدة الخارجية للتكييف","case":"02682566"},{"i":43,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00768644","stype":null,"sub":"Inside Unit -Plumbing-Water leakage from AC","prob":"Plumbing","proj":null,"loc":null,"price":299,"pdate":null,"pdt":"03/09/2026 16:08","created":"03/09/2026","expclose":"14/09/2026 17:00","comment":" تم ارسال الفني وتم تشليك صرف التكيف وحل المشكلة وتم التواصل للتاكيد مع العميل ولكن ","commentAr":"تسليك صرف التكييف","case":"02686484"},{"i":44,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00776551","stype":null,"sub":"Inside Unit- Plumbing – General checkup - Paid","prob":"Plumbing","proj":null,"loc":null,"price":330,"pdate":null,"pdt":"08/09/2026 21:00","created":"08/09/2026","expclose":"21/09/2026 16:31","comment":"تم ارسال الفني وتم التشيك وتم تشليك صرف الحوض وتم التاكيد مع العميل بذالك","commentAr":"تسليك صرف الحوض","case":"02699188"},{"i":45,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00781727","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":"Plumbing","proj":null,"loc":null,"price":330,"pdate":null,"pdt":"11/09/2026 16:08","created":"11/09/2026","expclose":"16/09/2026 09:01","comment":"تم ارسال الفني وتم اصلاح السدد وتم التواصل والتاكيد مع العميل","commentAr":"إصلاح السدد","case":"02705263"},{"i":46,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00783913","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"13/09/2026 13:06","created":"10/09/2026","expclose":"21/09/2026 17:00","comment":"تم ارسال الفني وتم تركيب الباور سبلاي وتم التواصل والتاكيد مع العميل","commentAr":"تركيب الباور سبلاي","case":"02702303"},{"i":47,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00835729","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":"Plumbing","proj":null,"loc":null,"price":330,"pdate":null,"pdt":"10/10/2026 13:28","created":"10/10/2026","expclose":"14/10/2026 09:01","comment":" تم ارسال الفني وتم تسليك بلاعة وتم التاكيد مع العميل بذالك ","commentAr":"تسليك بلاعة","case":"02757524"},{"i":48,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00866982","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"27/10/2026 15:06","created":"27/10/2026","expclose":"01/11/2026 17:00","comment":" تم ارسال الفني وتم تشغيل البوش بوتن التابع للعميل المتواجد داخل المحل وتم التاكيد ب رجوع الكهرباء ","commentAr":"تشغيل البوش بوتن وإعادة الكهرباء","case":"02784194"},{"i":49,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00928641","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":null,"loc":null,"price":271,"pdate":null,"pdt":"27/11/2026 15:39","created":"27/11/2026","expclose":"02/12/2026 09:01","comment":" تم ارسال الفني وتم التشيك وتم تضبيط سلك المخصص للتراك لايت وتم التاكيد مع العميل بذالك ","commentAr":"ضبط سلك التراك لايت","case":"02830110"},{"i":50,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00355231","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Avenues 1-TH-105","price":596,"pdate":"26/02/2026","pdt":null,"created":"26/02/2026","expclose":"01/03/2026 17:00","comment":"تم ارسال الفني وتم تركيب فازه وتم التاكيد مع العميل ان لا يوجد مشكله الان ","commentAr":"تركيب فازة","case":"02242010"},{"i":51,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00515393","stype":null,"sub":"Total Electricity Disconnection","prob":"Emergency – Blocked units","proj":"Mivida","loc":"Mivida Avenues 1-TH-108","price":1248,"pdate":"02/05/2026","pdt":null,"created":"02/05/2026","expclose":"03/05/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02322662"},{"i":52,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00090447","stype":null,"sub":"FM-Public -Lighting- Landscape lighting not function","prob":null,"proj":"Mivida","loc":"Mivida Avenues 1-TH-115","price":500,"pdate":"08/09/2025","pdt":null,"created":"08/09/2025","expclose":"17/09/2025 11:44","comment":"تم تغير ماسوره فلومساتك سلك كهرباء في الأرض في الحديقه وتم سحب السلك  مره أخرى وتم التشييك والتسليم للعميل ولا توجد مشكله","commentAr":"تغيير ماسورة فلومساتك سلك كهرباء بالحديقة وسحب السلك","case":"01986325"},{"i":53,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00764841","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Avenues 1-TH-131","price":1872,"pdate":null,"pdt":"01/09/2026 01:21","created":"01/09/2026","expclose":"02/09/2026 09:01","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02679434"},{"i":54,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00732604","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Avenues 1-TH-141","price":1872,"pdate":null,"pdt":"16/08/2026 15:39","created":"16/08/2026","expclose":"17/08/2026 17:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02630606"},{"i":55,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00676297","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":"Mivida","loc":"Mivida Avenues 1-TH-38","price":1248,"pdate":null,"pdt":"20/07/2026 13:35","created":"20/07/2026","expclose":"26/07/2026 14:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02530501"},{"i":56,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00011410","stype":"Supply and Install Fuse (100 A)","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Avenues 1-TH-89","price":300,"pdate":"10/08/2024","pdt":null,"created":"10/08/2024","expclose":"19/08/2024 17:00","comment":" client had an electricity high load internally which affected the main board externally ","commentAr":"حمل كهربائي داخلي مرتفع أثّر على اللوحة الرئيسية الخارجية","case":"01265612"},{"i":57,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00881688","stype":null,"sub":"Public -Plumbing- Low water pressure","prob":"Plumbing","proj":"Mivida","loc":"Mivida Avenues 2-TH-159","price":200,"pdate":null,"pdt":"31/10/2026 13:16","created":"31/10/2026","expclose":"04/11/2026 09:01","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02789689"},{"i":58,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00770466","stype":null,"sub":"Total Electricity Disconnection","prob":"Emergency – Blocked units","proj":"Mivida","loc":"Mivida Avenues-6-V-32","price":271,"pdate":null,"pdt":"04/09/2026 22:23","created":"04/09/2026","expclose":"07/09/2026 09:01","comment":"تم تظبيط اسلاك الكهرباء (تم تاكلها من قبل الفئران مما تسبب بخروج السلوك من وحده الريسيفر ) وتركيب الريسيفر مره اخري ","commentAr":"ضبط أسلاك الكهرباء المتآكلة من الفئران وإعادة تركيب الريسيفر","case":"02689517"},{"i":59,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00776554","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Avenues-7-TH-60","price":271,"pdate":null,"pdt":"08/09/2026 21:23","created":"08/09/2026","expclose":"10/09/2026 09:01","comment":"تمت الزيارة و بالمعاينة المفتاح العمومي ساقط و تم رجوع الكهرباء و تم التواصل مع العميل .","commentAr":"رفع المفتاح العمومي وإعادة الكهرباء","case":"02699232"},{"i":60,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00156825","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"Payment Deposit","prob":null,"proj":"Mivida","loc":"Mivida Avenues Res-B1-1-7","price":2000,"pdate":"29/10/2025","pdt":null,"created":"02/11/2025","expclose":"11/11/2025 12:23","comment":"Reported damage on sign as per attached while the client tried to re-allocation furniture.","commentAr":"تلفيات بلافتة أثناء إعادة ترتيب الأثاث","case":"02091832"},{"i":61,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00017031","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Avenues Res-B3-2-5","price":500,"pdate":"26/09/2024","pdt":null,"created":"26/09/2024","expclose":"07/10/2024 14:40","comment":"damage report - client's workers damaged the wall while moving furniture in. cost 500 L.E","commentAr":"تلفيات بالجدار بسبب نقل الأثاث – 500 جنيه","case":"01357573"},{"i":62,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00014219","stype":"Painting one coat with as used material","sub":"FM – Payment Collection – Blocked Units","prob":null,"proj":"Mivida","loc":"Mivida Avenues Res-B6-1-1","price":300,"pdate":"28/08/2024","pdt":null,"created":"28/08/2024","expclose":"02/09/2024 15:30","comment":"damage report 300 L.E","commentAr":"تقرير تلفيات – 300 جنيه","case":"01309684"},{"i":63,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00086006","stype":"Adjust Door Closure","sub":"FM- Public- Safety -Burning Smell","prob":null,"proj":"Mivida","loc":"Mivida Avenues Res-B6-G-7","price":250,"pdate":"03/09/2025","pdt":null,"created":"03/09/2025","expclose":"07/09/2025 17:00","comment":"تم فصل البوتجاز عن الفرن المتسبب في المشكله وتم التشييك عليها وتوصيله مباشر ولا يوجد اي مشكله","commentAr":"فصل البوتاجاز عن الفرن وتوصيله مباشرة","case":"01977328"},{"i":64,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00771603","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Boulevard 1-C-4-5","price":1271,"pdate":null,"pdt":"05/09/2026 12:29","created":"04/09/2026","expclose":"07/09/2026 09:01","comment":"تمت الزيارة وتم توريد وتركيب مفتاح سخان 20 امبير وتسليم العميل","commentAr":"توريد وتركيب مفتاح سخان 20 أمبير","case":"02689356"},{"i":65,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00135021","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard 1-D-3-5","price":1800,"pdate":"15/10/2025","pdt":null,"created":"15/10/2025","expclose":"20/10/2025 17:00","comment":"تم ارسال الفني وتركيب الانتركم وتحصيل من العميل 1800 جنيه وتم التاكيد مع العميل بذالك","commentAr":"تركيب الإنتركم – 1800 جنيه","case":"02065586"},{"i":66,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00018582","stype":"Change Electrical Oven cable to 6 mm without materials","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard 2-A-2-7","price":3328,"pdate":"15/10/2024","pdt":null,"created":"11/10/2024","expclose":"15/10/2024 17:00","comment":"Issue solved , we attended the unit and installed intercom speaker and tested it with the client","commentAr":"تركيب سماعة إنتركم","case":"01375146"},{"i":67,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00432571","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Boulevard 2-B-1-2","price":271,"pdate":"24/03/2026","pdt":null,"created":"24/03/2026","expclose":"25/03/2026 17:00","comment":"تم توصيل لينيه حمام وغرفه بهم مشكله وتم حل المشكله وتم التشييك ولا يوجد اي مشكله في الكهرباء","commentAr":"توصيل لينية حمام وغرفة وإصلاح العطل","case":"02268519"},{"i":68,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00126548","stype":"Install Door Handle","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard 2-D-2-1","price":250,"pdate":"07/10/2025","pdt":null,"created":"07/10/2025","expclose":"13/10/2025 17:00","comment":"تم أصلاح مفتاح الجرس وتم التركيب والتشييك عليه ولا يوجد أي مشكله","commentAr":"إصلاح مفتاح الجرس وتركيبه","case":"02053171"},{"i":69,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00028759","stype":"Charging A/c with Freon includes Freon 1.5 HP (R22)","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 3-D-4-6","price":2450,"pdate":null,"pdt":"27/03/2025 14:31","created":"26/03/2025","expclose":"08/04/2025 17:00","comment":"2450","commentAr":"2450 جنيه","case":"01554615"},{"i":70,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00920225","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Boulevard Residence 4-C-4-6","price":2606,"pdate":null,"pdt":"23/11/2026 13:10","created":"17/11/2026","expclose":"24/11/2026 09:01","comment":"تم توريد وتركيب من خلال خرافي سماعه انتركم وتم التاكيد مع العميل ","commentAr":"توريد وتركيب سماعة إنتركم","case":"02816216"},{"i":71,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00022685","stype":"Install External Electric Socket","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 4-D-2-6","price":2400,"pdate":"04/12/2024","pdt":null,"created":"02/12/2024","expclose":"05/12/2024 14:31","comment":"تم تغير السماعه الداخليه للعميل \n                                                    وتجربة الانتركم ولا يوجد مشكله","commentAr":"تغيير السماعة الداخلية للإنتركم","case":"01430159"},{"i":72,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00452369","stype":null,"sub":"FM-Inside Unit - Carpentry- Install door/window lock - Paid","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 5-B-G-5","price":299,"pdate":"01/04/2026","pdt":null,"created":"31/03/2026","expclose":"05/04/2026 15:29","comment":"                                                    وتجربة الانتركم ولا يوجد مشكله","commentAr":"فحص وتجربة الإنتركم","case":"02277327"},{"i":73,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00838929","stype":null,"sub":"FM-New Client-Electricity Connection - Inquiry","prob":"Electrical","proj":"Mivida","loc":"Mivida Boulevard Residence 5-D-1-6","price":5700,"pdate":null,"pdt":"12/10/2026 19:14","created":"12/10/2026","expclose":"22/10/2026 17:00","comment":" تم ارسال الفني وتم الانتهاء من توصيلات عداد الكهرباء وتم التاكيد مع العميل ","commentAr":"توصيلات عداد الكهرباء","case":"02761103"},{"i":74,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00212541","stype":"Install Electric Hood","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 6-A-1-4","price":200,"pdate":null,"pdt":"14/12/2025 15:15","created":"11/12/2025","expclose":"16/12/2025 12:26","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02153439"},{"i":75,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00213947","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 6-A-1-4","price":2735,"pdate":null,"pdt":"14/12/2025 15:16","created":"11/12/2025","expclose":"16/12/2025 12:26","comment":"تغيير سماعه انتركم","commentAr":"تغيير سماعه انتركم","case":"02153439"},{"i":76,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00017422","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 6-B-4-5","price":2870,"pdate":"02/10/2024","pdt":null,"created":"01/10/2024","expclose":"06/10/2024 15:07","comment":"we installed the intercom speaker and tested it with him , confirmed with him","commentAr":"تركيب سماعة إنتركم","case":"01363302"},{"i":77,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00422788","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 6-D-2-8","price":3000,"pdate":"18/03/2026","pdt":null,"created":"16/03/2026","expclose":"30/03/2026 17:00","comment":"3000","commentAr":"3000 جنيه","case":"02262369"},{"i":78,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Planned","wo":"00029924","stype":"Maintenance a port of internet","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Boulevard Residence 6-D-3-5","price":2935,"pdate":"15/04/2025","pdt":null,"created":"13/04/2025","expclose":"16/04/2025 12:30","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"01573252"},{"i":79,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00652254","stype":null,"sub":"FM- Public- Safety -Burning Smell","prob":"Safety","proj":"Mivida","loc":"Mivida Business Park 2-B6-3-3.b","price":200,"pdate":null,"pdt":"06/07/2026 17:09","created":"06/07/2026","expclose":"07/07/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02485830"},{"i":80,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00774135","stype":null,"sub":"FM- Public- Safety -Burning Smell","prob":"Safety","proj":"Mivida","loc":"Mivida Business Park 3-B2-3-1.a","price":271,"pdate":null,"pdt":"07/09/2026 15:29","created":"07/09/2026","expclose":"08/09/2026 15:00","comment":"تم التواصل مع العميل وكانت المشكلة عطل في كابلات البطاريات وازالة الكفرات للحساسات وتم حل المشكلة وتم التحصيل","commentAr":"إصلاح عطل كابلات البطاريات وإزالة أغطية الحساسات","case":"02695170"},{"i":81,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00012474","stype":"Install Automatic Door's Closure Machine","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Crescent 2-C1-G-1","price":1000,"pdate":"15/08/2024","pdt":null,"created":"14/08/2024","expclose":"19/08/2024 17:00","comment":"تغير شاسيه داخلي للانتركوم","commentAr":"تغيير شاسيه الإنتركم الداخلي","case":"01276462"},{"i":82,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00037360","stype":null,"sub":"FM-Public -Lighting- Street lighting not function","prob":null,"proj":"Mivida","loc":"Mivida Crescent 2-C6-2-2","price":8150,"pdate":"12/05/2025","pdt":null,"created":"12/05/2025","expclose":"15/05/2025 16:13","comment":"تم ارسال الفني وتم تركيبpower socket in the garage وتم تحصيل المبلغ (8150) وتم التاكيد مع العميل بذالك  ","commentAr":"تركيب مقبس كهرباء بالجراج – 8150 جنيه","case":"01621034"},{"i":83,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00007661","stype":"Repair Toilet Combination machine","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Crescent 2-C6-4-1","price":500,"pdate":"21/07/2024","pdt":null,"created":"21/07/2024","expclose":"30/07/2024 13:13","comment":"client's worker broke the exit sign while entering the furniture","commentAr":"كسر لافتة الخروج أثناء إدخال الأثاث","case":"01215194"},{"i":84,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00254140","stype":"Installing Electric Water Heater","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-01-C-G-1","price":200,"pdate":null,"pdt":"04/01/2026 12:34","created":"03/01/2026","expclose":"06/01/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02179181"},{"i":85,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00273119","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"FM-Public -Plumbing- water disconnected totally in the unit","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-02-C-G-2","price":250,"pdate":"15/01/2026","pdt":null,"created":"15/01/2026","expclose":"18/01/2026 15:26","comment":"MAN POWER","commentAr":"أجور عمالة","case":"02192723"},{"i":86,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00060593","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-03-B-1-3","price":1500,"pdate":"04/08/2025","pdt":null,"created":"02/08/2025","expclose":"05/08/2025 17:00","comment":"تركيب انتركم","commentAr":"تركيب انتركم","case":"01876857"},{"i":87,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00067761","stype":"Installing Oblique /  Spot Light","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-03-B-2-1","price":1500,"pdate":"24/08/2025","pdt":null,"created":"23/08/2025","expclose":"26/08/2025 17:00","comment":"تم ارسال الفني وتم تركيب السماعه وتم تحصيل 1500 جنه تمن السماعه وتم التواصل مع العميل والتاكيد بذالك","commentAr":"تركيب سماعة إنتركم – 1500 جنيه","case":"01946307"},{"i":88,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00127465","stype":"Installing Oblique /  Spot Light","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-03-B-3-3","price":1800,"pdate":"08/10/2025","pdt":null,"created":"08/10/2025","expclose":"14/10/2025 14:28","comment":"تم ارسال الفني وتحصيل 1800 جنيه وتم تركيب السماعه وتم  التاكيد مع العميل بذالك","commentAr":"تركيب سماعة إنتركم – 1800 جنيه","case":"02054479"},{"i":89,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00066573","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-04-A-1-4","price":1500,"pdate":null,"pdt":"20/08/2025 14:55","created":"17/08/2025","expclose":"20/08/2025 17:00","comment":"تركيب انتركم","commentAr":"تركيب انتركم","case":"01930338"},{"i":90,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00552015","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Gardens1-04-B-1-4","price":2000,"pdate":null,"pdt":"21/05/2026 14:46","created":"20/05/2026","expclose":"02/06/2026 09:01","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"02356556"},{"i":91,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00417524","stype":"Installing a heater for an electric water heater","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-04-B-2-2","price":2000,"pdate":"15/03/2026","pdt":null,"created":"14/03/2026","expclose":"17/03/2026 17:00","comment":"تغير سماعة انتركم","commentAr":"تغير سماعة انتركم","case":"02258859"},{"i":92,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00135758","stype":"Install External Electric Socket","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-04-B-2-3","price":1800,"pdate":"16/10/2025","pdt":null,"created":"15/10/2025","expclose":"20/10/2025 15:19","comment":"تم ارسال الفني وتم تركيب السماعه وتم تحصيل وتم التواصل","commentAr":"تركيب سماعة إنتركم","case":"02065316"},{"i":93,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00200291","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-04-B-G-4","price":200,"pdate":"01/12/2025","pdt":null,"created":"30/11/2025","expclose":"03/12/2025 17:00","comment":"visit fees","commentAr":"رسوم زيارة","case":"02136936"},{"i":94,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00854417","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Gardens1-05-A-3-2","price":2000,"pdate":null,"pdt":"20/10/2026 15:54","created":"20/10/2026","expclose":"27/10/2026 15:00","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"02773548"},{"i":95,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00746973","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens1-05-B-G-2","price":271,"pdate":null,"pdt":"25/08/2026 21:28","created":"25/08/2026","expclose":"30/08/2026 09:01","comment":"تمت الزياره وتم تثبيت خط الارضي في لوحة الكهرباء وتم تسليم العميل وتم التشييك ولا يوجد اي مشكله","commentAr":"تثبيت خط الأرضي في لوحة الكهرباء","case":"02661676"},{"i":96,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00200290","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-07-A-1-3","price":200,"pdate":"01/12/2025","pdt":null,"created":"30/11/2025","expclose":"03/12/2025 14:39","comment":"رسوم زياره","commentAr":"رسوم زياره","case":"02136194"},{"i":97,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00200460","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-07-A-1-3","price":1800,"pdate":"01/12/2025","pdt":null,"created":"30/11/2025","expclose":"03/12/2025 14:39","comment":"تغيير سماعه انتركم","commentAr":"تغيير سماعه انتركم","case":"02136194"},{"i":98,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00284060","stype":"Supply and Install Electric Water Heater's stainless Flexible Connection","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-07-A-2-1","price":271,"pdate":null,"pdt":"21/01/2026 20:15","created":"21/01/2026","expclose":"26/01/2026 12:06","comment":"man power","commentAr":"أجور عمالة","case":"02199093"},{"i":99,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00644977","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":"Plumbing","proj":"Mivida","loc":"Mivida Gardens1-07-A-G-3","price":200,"pdate":null,"pdt":"02/07/2026 13:25","created":"02/07/2026","expclose":"08/07/2026 09:01","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02470422"},{"i":100,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00689884","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Gardens1-07-B-1-4","price":2000,"pdate":null,"pdt":"27/07/2026 15:46","created":"27/07/2026","expclose":"03/08/2026 11:00","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"02557651"},{"i":101,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00423112","stype":"Regular maintenance visit","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-07-B-2-4","price":200,"pdate":"18/03/2026","pdt":null,"created":"18/03/2026","expclose":"26/03/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02264729"},{"i":102,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00423115","stype":"Installing an oblique or spot light","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-07-B-2-4","price":1800,"pdate":"18/03/2026","pdt":null,"created":"18/03/2026","expclose":"26/03/2026 17:00","comment":" تم ارسال الفني وتم تغير السماعه ","commentAr":"تغيير السماعة","case":"02264729"},{"i":103,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00256951","stype":"Installing Oblique /  Spot Light","sub":"FM – Payment Collection – Blocked Units","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-08-B-1-3","price":4000,"pdate":"05/01/2026","pdt":null,"created":"05/01/2026","expclose":"11/01/2026 17:00","comment":"Damage report with 4000 L.E for fire fighting devices","commentAr":"تلفيات بأجهزة مكافحة الحريق – 4000 جنيه","case":"02181722"},{"i":104,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00366568","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-08-B-1-4","price":2000,"pdate":"01/03/2026","pdt":null,"created":"28/02/2026","expclose":"03/03/2026 17:00","comment":"تركيب سماعه انتركم","commentAr":"تركيب سماعه انتركم","case":"02243123"},{"i":105,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00722501","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Gardens1-08-B-2-1","price":2000,"pdate":null,"pdt":"10/08/2026 13:39","created":"09/08/2026","expclose":"16/08/2026 11:00","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"02605555"},{"i":106,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00583328","stype":null,"sub":"FM- Inside Unit- bad Smell from drainage","prob":"Plumbing","proj":"Mivida","loc":"Mivida Gardens1-09-A-G-2","price":200,"pdate":null,"pdt":"01/06/2026 13:02","created":"01/06/2026","expclose":"10/06/2026 14:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02381207"},{"i":107,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00269086","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-09-B-3-3","price":200,"pdate":"13/01/2026","pdt":null,"created":"12/01/2026","expclose":"15/01/2026 13:05","comment":"رسوم زياره","commentAr":"رسوم زياره","case":"02188180"},{"i":108,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00908604","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":"Access Control - Facility Management","proj":"Mivida","loc":"Mivida Gardens1-09-B-G-2","price":2000,"pdate":null,"pdt":"16/11/2026 12:43","created":"14/11/2026","expclose":"19/11/2026 11:01","comment":" install a new intercom","commentAr":"تركيب إنتركم جديد","case":"02810570"},{"i":109,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00142013","stype":"Install Thermostat for the Electric Water Heater","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-10-A-1-2","price":1800,"pdate":"22/10/2025","pdt":null,"created":"21/10/2025","expclose":"26/10/2025 17:00","comment":" تم ارسال الفني وتم تركيب الانتركم وتم التاكيد مع العميل ","commentAr":"تركيب الإنتركم","case":"02074685"},{"i":110,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00041555","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-10-A-3-1","price":1450,"pdate":"02/06/2025","pdt":null,"created":"04/06/2025","expclose":"12/06/2025 10:41","comment":"تم تغير البور سبلاي و السماعه الخارجيه وتم تجربه السماعه الداخليه علي الشبكه الفرعيه ولا يوجد بيها اي مشكله","commentAr":"تغيير الباور سبلاي والسماعة الخارجية","case":"01675021"},{"i":111,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00252185","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-12-A-2-1","price":200,"pdate":"03/01/2026","pdt":null,"created":"01/01/2026","expclose":"05/01/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02177469"},{"i":112,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00254152","stype":"Installing Electric Water Heater","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-12-A-2-1","price":1800,"pdate":"04/01/2026","pdt":null,"created":"01/01/2026","expclose":"05/01/2026 17:00","comment":"تركيب سماعة انتركم جديدة","commentAr":"تركيب سماعة انتركم جديدة","case":"02177469"},{"i":113,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00065707","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-12-A-2-2","price":1500,"pdate":"18/08/2025","pdt":null,"created":"17/08/2025","expclose":"20/08/2025 17:00","comment":"تم ارسال الفني وتم تركيب سماعه الانتركم","commentAr":"تركيب سماعة الإنتركم","case":"01930519"},{"i":114,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00097428","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-12-B-2-3","price":1800,"pdate":"16/09/2025","pdt":null,"created":"14/09/2025","expclose":"17/09/2025 17:00","comment":"intercome","commentAr":"إنتركم","case":"01998745"},{"i":115,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00319273","stype":null,"sub":"FM-Inside unit -Electrical-installing chandelier / fan","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-13-B-1-2","price":200,"pdate":null,"pdt":"08/02/2026 16:23","created":"07/02/2026","expclose":"16/02/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02218859"},{"i":116,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00320825","stype":null,"sub":"FM-Inside unit -Electrical-installing chandelier / fan","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-13-B-1-2","price":1800,"pdate":null,"pdt":"09/02/2026 17:48","created":"07/02/2026","expclose":"16/02/2026 17:00","comment":"تغيير سماعه الانتركم","commentAr":"تغيير سماعه الانتركم","case":"02218859"},{"i":117,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00037063","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-14-A-G-4","price":1400,"pdate":"11/05/2025","pdt":null,"created":"07/05/2025","expclose":"12/05/2025 14:00","comment":"تغيير سماعه انتركم","commentAr":"تغيير سماعه انتركم","case":"01611500"},{"i":118,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00026636","stype":"Change Electrical Oven cable to 6 mm without materials","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-15-B-3-2","price":2040,"pdate":"22/02/2025","pdt":null,"created":"19/02/2025","expclose":"24/02/2025 16:16","comment":"we installed a new headset for the intercom","commentAr":"تركيب سماعة إنتركم جديدة","case":"01513967"},{"i":119,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00165769","stype":null,"sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Gardens1-15-B-G-2","price":2000,"pdate":"05/11/2025","pdt":null,"created":"05/11/2025","expclose":"10/11/2025 10:10","comment":"intercome","commentAr":"إنتركم","case":"02097165"},{"i":120,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00780087","stype":null,"sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":"Meters","proj":"Mivida","loc":"Mivida Gardens 2-TH-28","price":1872,"pdate":null,"pdt":"10/09/2026 16:12","created":"10/09/2026","expclose":"21/09/2026 14:39","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02703297"},{"i":121,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00557988","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens 2-TH-33","price":1192,"pdate":null,"pdt":"24/05/2026 14:32","created":"24/05/2026","expclose":"09/06/2026 17:00","comment":"تم ارسال الفني وتم تركيب 2 فازه وتم التاكيد مع العميل","commentAr":"تركيب 2 فازة","case":"02363444"},{"i":122,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00407952","stype":"Installing an oblique or spot light","sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":null,"proj":"Mivida","loc":"Mivida Gardens 2-TH-40","price":1192,"pdate":"12/03/2026","pdt":null,"created":"11/03/2026","expclose":"16/03/2026 16:00","comment":"تم تركيب 2  فاز","commentAr":"تركيب 2 فاز","case":"02256387"},{"i":123,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00844280","stype":null,"sub":"Inside Unit -Electrical-Power socket not function","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens 2-TH-51","price":1248,"pdate":null,"pdt":"15/10/2026 14:58","created":"14/10/2026","expclose":"26/10/2026 11:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02765108"},{"i":124,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00324067","stype":"Supply and Install Fuse (100 A)","sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":null,"proj":"Mivida","loc":"Mivida Gardens 2-TH-56","price":1192,"pdate":"11/02/2026","pdt":null,"created":"11/02/2026","expclose":"22/02/2026 13:43","comment":"تم تركيب اتنين فاز ","commentAr":"تركيب 2 فاز","case":"02224169"},{"i":125,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00278485","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Gardens 2-TH-85","price":1771,"pdate":"18/01/2026","pdt":null,"created":"18/01/2026","expclose":"19/01/2026 12:54","comment":"توريد 3 فاز + رسوم تركيب","commentAr":"توريد 3 فاز + رسوم تركيب","case":"02195015"},{"i":126,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00475472","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens 2-TH-87","price":1192,"pdate":"15/04/2026","pdt":null,"created":"15/04/2026","expclose":"16/04/2026 10:54","comment":"تم تركيب 2 فاز 100 امبير","commentAr":"تركيب 2 فاز 100 أمبير","case":"02296071"},{"i":127,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00733833","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens 2-TH-88","price":1248,"pdate":null,"pdt":"17/08/2026 11:14","created":"17/08/2026","expclose":"23/08/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02632738"},{"i":128,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00788155","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Gardens 2-TH-92","price":1248,"pdate":null,"pdt":"16/09/2026 11:16","created":"14/09/2026","expclose":"24/09/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02711350"},{"i":129,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00766375","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Greens 2-V-26","price":1248,"pdate":null,"pdt":"02/09/2026 15:05","created":"02/09/2026","expclose":"03/09/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02683795"},{"i":130,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00414561","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Greens-3-TH-133","price":337,"pdate":"13/03/2026","pdt":null,"created":"13/03/2026","expclose":"15/03/2026 17:00","comment":"أستأصال الجزء المحروق من البارات وتم تشغيل الكهرباء لليونت","commentAr":"استئصال الجزء المحروق من البارات وتشغيل الكهرباء","case":"02258606"},{"i":131,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00348600","stype":"Install Lamp","sub":"FM- Public- Safety -Burning Smell","prob":null,"proj":"Mivida","loc":"Mivida Greens-3-TH-22","price":271,"pdate":"23/02/2026","pdt":null,"created":"23/02/2026","expclose":"24/02/2026 17:00","comment":"تم فك ليد محروق وعزل سلك وتشغيل الكهرباء","commentAr":"فك ليد محروق وعزل سلك وتشغيل الكهرباء","case":"02237951"},{"i":132,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00735659","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":"Electrical","proj":"Mivida","loc":"Mivida Greens-4-V-2","price":1248,"pdate":null,"pdt":"18/08/2026 14:51","created":"17/08/2026","expclose":"23/08/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02634610"},{"i":133,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00213694","stype":"Supply and Install Electric Water Heater's stainless Flexible Connection","sub":"FM-Public -Lighting- Landscape lighting not function","prob":null,"proj":"Mivida","loc":"Mivida Greens-TH-113","price":250,"pdate":"14/12/2025","pdt":null,"created":"12/12/2025","expclose":"22/12/2025 17:00","comment":"تم عزل سلك بالحديقة ","commentAr":"عزل سلك بالحديقة","case":"02154596"},{"i":134,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00211720","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Greens-TH-31","price":200,"pdate":"12/12/2025","pdt":null,"created":"12/12/2025","expclose":"14/12/2025 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02154364"},{"i":135,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00211734","stype":"Installing Oblique /  Spot Light","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Greens-TH-31","price":525,"pdate":"12/12/2025","pdt":null,"created":"12/12/2025","expclose":"14/12/2025 17:00","comment":" تم توريد وتركيب صواميل وورد للتركيب علي بارات اللوحه العموميه ","commentAr":"توريد وتركيب صواميل وورد لبارات اللوحة العمومية","case":"02154364"},{"i":136,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00179177","stype":"Installing Curtain","sub":"FM-Public -Plumbing-leakage at common area","prob":null,"proj":"Mivida","loc":"Mivida Grove-V-11","price":1250,"pdate":"18/11/2025","pdt":null,"created":"18/11/2025","expclose":"18/11/2025 17:00","comment":"تم بالفعل الحفر والكشف عن الماسورة التالفة واستكشاف مصدر التسريب","commentAr":"حفر وكشف عن الماسورة التالفة وتحديد مصدر التسريب","case":"02116169"},{"i":137,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00015413","stype":"Painting one coat with as used material","sub":"FM – Payment Collection – Blocked Units","prob":null,"proj":"Mivida","loc":"Mivida Park1-01-B-1-3","price":300,"pdate":"08/09/2024","pdt":null,"created":"08/09/2024","expclose":"11/09/2024 12:36","comment":"damage report for damaging a wooden part installed on wall.","commentAr":"تلفيات بجزء خشبي مثبت على الجدار","case":"01330319"},{"i":138,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00022969","stype":"Supply and Install GB suspended ceiling, including it's paints up to 1 m","sub":"Payment Deposit","prob":null,"proj":"Mivida","loc":"Mivida Park1-01-B-1-3","price":500,"pdate":"18/12/2024","pdt":null,"created":"09/12/2024","expclose":"18/12/2024 12:39","comment":" fixing walls damaged by private workers","commentAr":"إصلاح جدران تالفة بسبب عمال العميل","case":"01437497"},{"i":139,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00024023","stype":"Supply and Install GB suspended ceiling, including it's paints up to 1 m","sub":"Payment Deposit","prob":null,"proj":"Mivida","loc":"Mivida Park1-01-B-1-3","price":1000,"pdate":"01/01/2025","pdt":null,"created":"30/12/2024","expclose":"09/01/2025 17:00","comment":"damage report as the private workers damage the building walls while moving marbles ","commentAr":"تلفيات بجدران المبنى أثناء نقل الرخام","case":"01458917"},{"i":140,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00838550","stype":null,"sub":"Inside Unit- AC – General checkup","prob":"AC","proj":"Mivida","loc":"Mivida Park1-01-B-3-3","price":200,"pdate":null,"pdt":"12/10/2026 14:09","created":"11/10/2026","expclose":"21/10/2026 16:59","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02759143"},{"i":141,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00012852","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Park1-03-B-2-1","price":300,"pdate":"18/08/2024","pdt":null,"created":"18/08/2024","expclose":"27/08/2024 12:38","comment":"damage report - cost 300","commentAr":"تقرير تلفيات – 300 جنيه","case":"01284604"},{"i":142,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00021657","stype":"Install Lamp","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Park1-03-B-3-4","price":250,"pdate":"27/11/2024","pdt":null,"created":"21/11/2024","expclose":"24/11/2024 12:45","comment":"تم الزياره ولا يوجد رائحه شياط وتم رفع مفتاح في اللوحه","commentAr":"فحص رائحة الشياط ورفع مفتاح اللوحة","case":"01418802"},{"i":143,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00132582","stype":null,"sub":"Payment Deposit","prob":null,"proj":"Mivida","loc":"Mivida Park1-04-A-1-1","price":1000,"pdate":"13/10/2025","pdt":null,"created":"13/10/2025","expclose":"22/10/2025 14:11","comment":"وجود خلع بالسوكه الجانبيه بنفس العماره الدور الاول","commentAr":"وجود خلع بالسوكة الجانبية – الدور الأول","case":"02061476"},{"i":144,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00019406","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Park1-05-B-1-4","price":500,"pdate":"27/10/2024","pdt":null,"created":"27/10/2024","expclose":"05/11/2024 15:57","comment":"payment for damage report received from security with cost 500 L.E","commentAr":"دفع مقابل تقرير تلفيات وارد من الأمن – 500 جنيه","case":"01391800"},{"i":145,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00316864","stype":null,"sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":"Mivida","loc":"Mivida Park1-07-A-G-3","price":271,"pdate":"06/02/2026","pdt":null,"created":"05/02/2026","expclose":"10/02/2026 17:00","comment":"تم تسليك صرف حوض المطبخ وتم التشييك ولا يوجد اي مشكله","commentAr":"تسليك صرف حوض المطبخ","case":"02217331"},{"i":146,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00020276","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Park1-08-A-2-1","price":500,"pdate":"05/11/2024","pdt":null,"created":"05/11/2024","expclose":"14/11/2024 17:00","comment":"damage report - wall cracks while moving furniture in - cost 500 L.E tenant","commentAr":"شروخ بالجدار أثناء نقل الأثاث – 500 جنيه (المستأجر)","case":"01402289"},{"i":147,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00007855","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Park1-09-B-1-2","price":500,"pdate":"22/07/2024","pdt":null,"created":"22/07/2024","expclose":"31/07/2024 15:59","comment":"damage report - 500 L.E","commentAr":"تقرير تلفيات – 500 جنيه","case":"01218501"},{"i":148,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00010920","stype":"Maintenance a port of internet","sub":"FM-Public- Access Control - Intercom main panel is not functioning","prob":null,"proj":"Mivida","loc":"Mivida Park1-10-A-2-2","price":2810,"pdate":"07/08/2024","pdt":null,"created":"05/08/2024","expclose":"08/08/2024 10:43","comment":"Module of intercom has been changed ","commentAr":"تغيير موديول الإنتركم","case":"01252875"},{"i":149,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00004532","stype":"Painting one coat with as used material","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Park1-10-A-4-2","price":500,"pdate":"23/06/2024","pdt":null,"created":"23/06/2024","expclose":"02/07/2024 11:42","comment":"damage report cost 500 L.E","commentAr":"تقرير تلفيات – 500 جنيه","case":"01144857"},{"i":150,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00697782","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-1-V-26","price":1872,"pdate":null,"pdt":"30/07/2026 15:16","created":"30/07/2026","expclose":"10/08/2026 17:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02570351"},{"i":151,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00785433","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-1-V-41","price":1872,"pdate":null,"pdt":"14/09/2026 15:22","created":"14/09/2026","expclose":"15/09/2026 17:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02711529"},{"i":152,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00615643","stype":null,"sub":"FM- Meters- Paid Service- Electricity Meter Only","prob":"Meters","proj":"Mivida","loc":"Mivida Parkside-1-V-45","price":1872,"pdate":null,"pdt":"21/06/2026 12:31","created":"21/06/2026","expclose":"30/06/2026 11:42","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02438215"},{"i":153,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00891506","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-1-V-53","price":1872,"pdate":null,"pdt":"05/11/2026 13:32","created":"04/11/2026","expclose":"17/11/2026 09:01","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02797970"},{"i":154,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00192389","stype":"Fix plumbing blockage \"Without Rectification works\"","sub":"Total Water Disconnection","prob":null,"proj":"Mivida","loc":"Mivida Parkside-1-V-64","price":250,"pdate":"28/11/2025","pdt":null,"created":"28/11/2025","expclose":"30/11/2025 17:00","comment":"تم غلق المياه وفتحها مره اخري","commentAr":"غلق المياه وإعادة فتحها","case":"02133418"},{"i":155,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00017501","stype":"Fix plumbing leakage \"Without Rectification works\"","sub":"Inside Unit- Plumbing – General checkup - Paid","prob":null,"proj":"Mivida","loc":"Mivida Parkside-2-TH-TH-60","price":275,"pdate":"08/10/2024","pdt":null,"created":"30/09/2024","expclose":"09/10/2024 10:50","comment":"تم الزيارة وتم تربيط لواكير محبس pvc ","commentAr":"تربيط لواكير محبس PVC","case":"01361297"},{"i":156,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00026906","stype":"Install External Electric Socket","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Parkside-2-TH-TH-61","price":300,"pdate":null,"pdt":"03/03/2025 14:28","created":"27/02/2025","expclose":"02/03/2025 10:34","comment":"we installed 1 fuse 100 A","commentAr":"تركيب فيوز كهربائي 100 أمبير","case":"01523845"},{"i":157,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00026274","stype":"Install Electric Cable for landscape 10m \"Without Rectification works\"","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Parkside-2-V-V-106","price":300,"pdate":"15/02/2025","pdt":null,"created":"13/02/2025","expclose":"16/02/2025 12:17","comment":"we installed 1 fuse 100 A","commentAr":"تركيب فيوز كهربائي 100 أمبير","case":"01505704"},{"i":158,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00788538","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-2-V-V-70","price":624,"pdate":null,"pdt":"16/09/2026 16:52","created":"16/09/2026","expclose":"22/09/2026 11:29","comment":"تركيب فازة","commentAr":"تركيب فازة","case":"02715959"},{"i":159,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00742301","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-2-V-V-99","price":1248,"pdate":null,"pdt":"22/08/2026 15:04","created":"22/08/2026","expclose":"24/08/2026 09:01","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02650744"},{"i":160,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00457773","stype":"Regular maintenance visit","sub":"Inside Unit - Plumbing- Drainage Blocked","prob":null,"proj":"Mivida","loc":"Mivida Parkside-3-TH-66","price":200,"pdate":"04/04/2026","pdt":null,"created":"01/04/2026","expclose":"08/04/2026 17:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02278420"},{"i":161,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00823730","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-4-TH-58","price":624,"pdate":null,"pdt":"02/10/2026 18:14","created":"02/10/2026","expclose":"05/10/2026 09:01","comment":"تركيب فازة","commentAr":"تركيب فازة","case":"02745797"},{"i":162,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00034056","stype":"Installing Electric Water Heater","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Parkside-4-TH-76","price":600,"pdate":"28/04/2025","pdt":null,"created":"28/04/2025","expclose":"30/04/2025 12:33","comment":"توريد وتركيب 2 فيوز 100 امبير","commentAr":"توريد وتركيب 2 فيوز 100 أمبير","case":"01594918"},{"i":163,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00021484","stype":"Install Lamp","sub":"FM-Public -Lighting- Landscape lighting not function","prob":null,"proj":"Mivida","loc":"Mivida Parkside-4-TH-9","price":250,"pdate":"19/11/2024","pdt":null,"created":"18/11/2024","expclose":"27/11/2024 14:55","comment":"Soft has been repaired","commentAr":"إصلاح السوفت","case":"01415649"},{"i":164,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00005949","stype":"Supply and Install Wheel for Aluminum Sliding Section (Glass / Fly Screen)","sub":null,"prob":null,"proj":"Mivida","loc":"Mivida Parkside Crescent-B2-3-4","price":500,"pdate":"10/07/2024","pdt":null,"created":"10/07/2024","expclose":"22/07/2024 13:43","comment":"workers of the unit broke a wooden part in building while moving furniture.","commentAr":"كسر جزء خشبي بالمبنى أثناء نقل الأثاث","case":"01185911"},{"i":165,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00737338","stype":null,"sub":"FM-Public -Lighting- Landscape lighting not function","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-V-84","price":200,"pdate":null,"pdt":"19/08/2026 17:10","created":"19/08/2026","expclose":"31/08/2026 15:00","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02641675"},{"i":166,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00741246","stype":null,"sub":"FM-Public -Lighting- Landscape lighting not function","prob":"Electrical","proj":"Mivida","loc":"Mivida Parkside-V-84","price":342,"pdate":null,"pdt":"21/08/2026 16:32","created":"19/08/2026","expclose":"31/08/2026 15:00","comment":"تم توصيل 10 متر سلك ومواسير اسلاك كهربائية","commentAr":"توصيل 10 متر سلك ومواسير كهربائية","case":"02641675"},{"i":167,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00729259","stype":null,"sub":"Total Electricity Disconnection","prob":"Emergency – Blocked units","proj":"Mivida","loc":"Mivida Parkside-V-91","price":271,"pdate":null,"pdt":"14/08/2026 11:46","created":"14/08/2026","expclose":"17/08/2026 09:01","comment":"تمت الزيارة و اتضح ان المشكلة بمفتاح الكهرباء و تم رفع المفتاح ","commentAr":"رفع مفتاح الكهرباء","case":"02623362"},{"i":168,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00532630","stype":null,"sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":"Meters","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-107","price":1192,"pdate":null,"pdt":"12/05/2026 10:17","created":"11/05/2026","expclose":"20/05/2026 17:00","comment":"تم تركيب 2 فازه 100 امبير ","commentAr":"تركيب 2 فازة 100 أمبير","case":"02338195"},{"i":169,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00805998","stype":null,"sub":"FM-Inside Unit -Electrical- Install New Power socket","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-143","price":1248,"pdate":null,"pdt":"26/09/2026 14:00","created":"26/09/2026","expclose":"01/10/2026 09:01","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02733859"},{"i":170,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00734465","stype":null,"sub":"Electricity Spark","prob":"Emergency – Blocked units","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-191","price":624,"pdate":null,"pdt":"17/08/2026 18:49","created":"17/08/2026","expclose":"19/08/2026 09:01","comment":"تركيب فازة","commentAr":"تركيب فازة","case":"02635190"},{"i":171,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00035297","stype":"Install External Electric Socket","sub":"Total Electricity Disconnection","prob":null,"proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-43","price":300,"pdate":"04/05/2025","pdt":null,"created":"04/05/2025","expclose":"05/05/2025 10:33","comment":"توريد وتركيب فيوز 100 امبير","commentAr":"توريد وتركيب فيوز 100 أمبير","case":"01604563"},{"i":172,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00444333","stype":null,"sub":"Total Electricity Disconnection","prob":null,"proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-43","price":596,"pdate":"30/03/2026","pdt":null,"created":"30/03/2026","expclose":"31/03/2026 11:45","comment":"تركيب فيوز 100 امبير","commentAr":"تركيب فيوز 100 أمبير","case":"02275047"},{"i":173,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00546485","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-66","price":596,"pdate":null,"pdt":"19/05/2026 11:56","created":"18/05/2026","expclose":"03/06/2026 09:01","comment":"تم تركيب 1 فازه 100 امبير","commentAr":"تركيب فازة 100 أمبير","case":"02351737"},{"i":174,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00667831","stype":null,"sub":"FM-Inside Unit -Electrical- Install New Power socket","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-67","price":1248,"pdate":null,"pdt":"15/07/2026 13:47","created":"15/07/2026","expclose":"21/07/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02514195"},{"i":175,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00596609","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-2-TH-TH6-97","price":1248,"pdate":null,"pdt":"09/06/2026 14:15","created":"07/06/2026","expclose":"22/06/2026 14:53","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02396678"},{"i":176,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00742191","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-2-V-V21-160","price":1248,"pdate":null,"pdt":"22/08/2026 13:12","created":"20/08/2026","expclose":"01/09/2026 17:00","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02645492"},{"i":177,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00802209","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Springs-4-V-17","price":1872,"pdate":null,"pdt":"24/09/2026 13:36","created":"24/09/2026","expclose":"27/09/2026 15:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02731100"},{"i":178,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00790511","stype":null,"sub":"Public -Civil-Interlock damage","prob":"Civil","proj":"Mivida","loc":"Mivida Springs-4-V-33","price":1430,"pdate":null,"pdt":"17/09/2026 11:49","created":"16/09/2026","expclose":"28/09/2026 17:00","comment":" تركيب الانترلوك","commentAr":"تركيب الانترلوك","case":"02716199"},{"i":179,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00790508","stype":null,"sub":"Public -Civil-Interlock damage","prob":"Civil","proj":"Mivida","loc":"Mivida Springs-4-V-34","price":1427,"pdate":null,"pdt":"17/09/2026 11:49","created":"16/09/2026","expclose":"28/09/2026 17:00","comment":" تركيب الانترلوك","commentAr":"تركيب الانترلوك","case":"02716198"},{"i":180,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00444360","stype":null,"sub":"FM-Public -Lighting- building lighting not function","prob":null,"proj":"Mivida","loc":"Mivida Springs-4-V-7","price":1788,"pdate":"30/03/2026","pdt":null,"created":"30/03/2026","expclose":"31/03/2026 11:43","comment":"تركيب فيوز","commentAr":"تركيب فيوز","case":"02275041"},{"i":181,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00642875","stype":null,"sub":"FM -Public - Seats need rapair/paint","prob":"Carpentry","proj":"Mivida","loc":"Mivida The Place -B11-1-16","price":5537,"pdate":null,"pdt":"01/07/2026 16:35","created":"25/06/2026","expclose":"07/07/2026 17:00","comment":"تركيب الهاند في الباب","commentAr":"تركيب الهاند في الباب","case":"02450355"},{"i":182,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00596699","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Valleys-1-TH-13","price":200,"pdate":null,"pdt":"09/06/2026 15:12","created":"08/06/2026","expclose":"21/06/2026 09:01","comment":"رسوم زيارة","commentAr":"رسوم زيارة","case":"02404272"},{"i":183,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00596812","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":"Electrical","proj":"Mivida","loc":"Mivida Valleys-1-TH-13","price":1048,"pdate":null,"pdt":"09/06/2026 17:24","created":"08/06/2026","expclose":"21/06/2026 09:01","comment":"تركيب فيوزات 250 امبير","commentAr":"تركيب فيوزات 250 أمبير","case":"02404272"},{"i":184,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00595336","stype":null,"sub":"FM-Inside unit -Electrical-installing chandelier / fan","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 1-V-V-17","price":1248,"pdate":null,"pdt":"08/06/2026 14:34","created":"07/06/2026","expclose":"18/06/2026 11:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02396567"},{"i":185,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00665577","stype":null,"sub":"FM-Inside Unit -Electrical- Install New Power socket","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 1-V-V-51","price":1248,"pdate":null,"pdt":"14/07/2026 13:55","created":"12/07/2026","expclose":"19/07/2026 11:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02504653"},{"i":186,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00285717","stype":"Supply and Install Fuse (100 A)","sub":"FM-Public -Electrical- All the unit is disconnected","prob":null,"proj":"Mivida","loc":"Mivida Views 1-V-V-68","price":596,"pdate":null,"pdt":"22/01/2026 18:26","created":"22/01/2026","expclose":"25/01/2026 16:14","comment":"تركيب الفيوز","commentAr":"تركيب الفيوز","case":"02200852"},{"i":187,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00520146","stype":null,"sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":"Meters","proj":"Mivida","loc":"Mivida Views 2 P2-V-107","price":596,"pdate":null,"pdt":"05/05/2026 10:44","created":"05/05/2026","expclose":"17/05/2026 09:34","comment":" تركيب الفازه","commentAr":"تركيب الفازه","case":"02327219"},{"i":188,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00763822","stype":null,"sub":"FM-Public -Electrical- All the unit is disconnected","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2 P2-V-111","price":1872,"pdate":null,"pdt":"31/08/2026 15:27","created":"31/08/2026","expclose":"01/09/2026 17:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02677767"},{"i":189,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00628174","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2 P2-V-117","price":1872,"pdate":null,"pdt":"26/06/2026 11:52","created":"24/06/2026","expclose":"30/06/2026 17:00","comment":"تركيب 3 فازة ","commentAr":"تركيب 3 فازة","case":"02447424"},{"i":190,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00390236","stype":null,"sub":"Inside Unit- Electrical – General checkup","prob":null,"proj":"Mivida","loc":"Mivida Views 2 P2-V-155","price":1788,"pdate":"07/03/2026","pdt":null,"created":"07/03/2026","expclose":"16/03/2026 17:00","comment":"ركيب التلاته فاز","commentAr":"تركيب 3 فاز","case":"02250800"},{"i":191,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00307115","stype":"Supply and Install Fuse (100 A)","sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":null,"proj":"Mivida","loc":"Mivida Views 2 P2-V-83","price":1192,"pdate":"01/02/2026","pdt":null,"created":"01/02/2026","expclose":"10/02/2026 12:43","comment":"تركيب 2 فيوز 100 امبير","commentAr":"تركيب 2 فيوز 100 أمبير","case":"02210580"},{"i":192,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00307114","stype":null,"sub":"FM-Inside Unit -Meters- Electricity meter connection","prob":null,"proj":"Mivida","loc":"Mivida Views 2 P2-V-84","price":1192,"pdate":"01/02/2026","pdt":null,"created":"01/02/2026","expclose":"10/02/2026 12:51","comment":"تركيب 2 فيوز 100امبير","commentAr":"تركيب 2 فيوز 100 أمبير","case":"02210610"},{"i":193,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00839884","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2-V-1","price":1248,"pdate":null,"pdt":"13/10/2026 12:29","created":"12/10/2026","expclose":"19/10/2026 11:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02761287"},{"i":194,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00839885","stype":null,"sub":"FM-Technical Support-Electrical-Adding New Power Outlet","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2-V-2","price":1248,"pdate":null,"pdt":"13/10/2026 12:30","created":"12/10/2026","expclose":"19/10/2026 11:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02761285"},{"i":195,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00839886","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2-V-4","price":1248,"pdate":null,"pdt":"13/10/2026 12:32","created":"12/10/2026","expclose":"15/10/2026 16:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02760759"},{"i":196,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00285412","stype":"Supply and Install Fuse (100 A)","sub":"FM- Meters- Paid Service- Electricity Meter Only","prob":null,"proj":"Mivida","loc":"Mivida Views 2-V-45","price":596,"pdate":null,"pdt":"22/01/2026 11:20","created":"22/01/2026","expclose":"02/02/2026 10:42","comment":".","commentAr":"بدون وصف","case":"02200126"},{"i":197,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00839887","stype":null,"sub":"Inside Unit -Electrical- part of unit is shutdown","prob":"Electrical","proj":"Mivida","loc":"Mivida Views 2-V-5","price":1248,"pdate":null,"pdt":"13/10/2026 12:33","created":"12/10/2026","expclose":"15/10/2026 16:30","comment":"تركيب 2 فازة ","commentAr":"تركيب 2 فازة","case":"02760762"},{"i":198,"s1":"Paid","prov":"EL KHARAFI NATIONAL FOR MECHANICAL & ELECTRICAL WORKS","s2":"Resolved","res":"Completed As per Request","wo":"00264563","stype":null,"sub":"Payment Deposit","prob":null,"proj":"Mivida","loc":"MVD Blue Views-B2-3-3","price":7000,"pdate":"10/01/2026","pdt":null,"created":"10/01/2026","expclose":"19/01/2026 17:00","comment":"the client's workers damaged the chandelier in the building","commentAr":"تلفيات بنجفة المبنى بسبب عمال العميل","case":"02185954"}];
+/* الحقول: s1=Status الدفع(A) · prov=Service Provider · s2=Status الإغلاق(C) · res=Resolution Code ·
+   wo=Work Order · stype=Service Type · sub=Sub Type · prob=Problem Code · proj=Project · loc=Unit Location ·
+   price=Total Price · pdate=Payment Date · pdt=Payment DateTime · created=Case Created · expclose=Expected Closure ·
+   comment=التعليق الأصلي · commentAr=الوصف العربي المعالج · case=Case Number */
+function parseDMY(s){ if(!s) return null; const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return null; return new Date(+m[3],+m[2]-1,+m[1]); }
+const DATA = RAW.map(r=>{
+  const cd=parseDMY(r.created);
+  const payStr = r.pdate || (r.pdt? String(r.pdt).split(" ")[0] : null);
+  return Object.assign({}, r, {
+    _cd: cd, _pay: parseDMY(payStr), _payStr: payStr,
+    _month: cd? (cd.getFullYear()+"-"+String(cd.getMonth()+1).padStart(2,"0")) : null,
+    _case: r.case==null? "" : String(r.case)
+  });
+});
+
+/* ================= أدوات ================= */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const fmtN=n=>Math.round(n).toLocaleString("en-US");
+const fmtM=n=>(n==null||isNaN(n))?"—":Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(a,b)=>b? (a/b*100):0;
+const fmtP=(a,b)=>pct(a,b).toFixed(1)+"%";
+const esc=s=>s==null?"":String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EMPTY="—";
+const val=s=>(s==null||s==="")?null:s;
+const PALETTE=["#0e7c7b","#d4a017","#2f6fb2","#7a5ea8","#c05b2e","#1e7d4f","#b23a5e","#4d7c8a","#8a6d2f","#5b7fb9","#a0522d","#3f8f6f"];
+const tip=$("#tip");
+function showTip(html,x,y){ tip.innerHTML=html; tip.classList.add("show"); const w=tip.offsetWidth,h=tip.offsetHeight; tip.style.left=Math.min(x+14,innerWidth-w-10)+"px"; tip.style.top=Math.max(8,y-h-10)+"px"; }
+function hideTip(){ tip.classList.remove("show"); }
+function bindTip(el,html){ el.addEventListener("mousemove",e=>showTip(html,e.clientX,e.clientY)); el.addEventListener("mouseleave",hideTip); }
+const MONTH_AR={ "01":"يناير","02":"فبراير","03":"مارس","04":"أبريل","05":"مايو","06":"يونيو","07":"يوليو","08":"أغسطس","09":"سبتمبر","10":"أكتوبر","11":"نوفمبر","12":"ديسمبر" };
+const monthLbl=k=>{ if(!k) return "بدون تاريخ"; const [y,m]=k.split("-"); return MONTH_AR[m]+" "+y; };
+
+/* ================= حالة الفلاتر ================= */
+const F={ q:"", from:null, to:null, stypes:new Set(), subs:new Set(), probs:new Set(), pays:new Set(), closes:new Set(), provs:new Set() };
+let filtered=DATA.slice();
+function applyFilters(){
+  const q=F.q.trim().toLowerCase();
+  filtered=DATA.filter(r=>{
+    if(F.from && (!r._cd || r._cd<F.from)) return false;
+    if(F.to && (!r._cd || r._cd>F.to)) return false;
+    if(F.stypes.size && !F.stypes.has(val(r.stype)||"__empty")) return false;
+    if(F.subs.size && !F.subs.has(val(r.sub)||"__empty")) return false;
+    if(F.probs.size && !F.probs.has(val(r.prob)||"__empty")) return false;
+    if(F.pays.size && !F.pays.has(val(r.s1)||"__empty")) return false;
+    if(F.closes.size && !F.closes.has(val(r.res)||"__empty")) return false;
+    if(F.provs.size && !F.provs.has(val(r.prov)||"__empty")) return false;
+    if(q){ const hay=[r._case,r.wo,r.stype,r.sub,r.prob,r.proj,r.loc,r.comment,r.commentAr,r.s1,r.s2,r.res,r.prov].join(" ").toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+  page=1; renderAll();
+}
+function stats(rows){
+  const prices=rows.map(r=>r.price).filter(v=>typeof v==="number");
+  const total=prices.reduce((a,b)=>a+b,0);
+  const sorted=prices.slice().sort((a,b)=>a-b);
+  const median=sorted.length? (sorted.length%2? sorted[(sorted.length-1)/2] : (sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):0;
+  return { n:rows.length, total, avg:prices.length? total/prices.length:0, median,
+    paid:rows.filter(r=>r.s1==="Paid").length, resolved:rows.filter(r=>r.s2==="Resolved").length,
+    types:new Set(rows.map(r=>r.stype).filter(Boolean)).size };
+}
+function groupCount(rows,keyFn){ const m=new Map(); rows.forEach(r=>{ const k=keyFn(r); m.set(k,(m.get(k)||0)+1); }); return m; }
+function groupSum(rows,keyFn){ const m=new Map(); rows.forEach(r=>{ const k=keyFn(r); m.set(k,(m.get(k)||0)+(typeof r.price==="number"?r.price:0)); }); return m; }
+
+/* ================= منشئو الرسوم ================= */
+function hbars(el, entries, opts){
+  opts=opts||{}; const max=Math.max(1,...entries.map(e=>e.value));
+  el.innerHTML = entries.length? "" : '<div class="empty"><div class="big">لا توجد بيانات</div>ضمن الفلاتر الحالية</div>';
+  entries.forEach((e,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="hbar"+(opts.gold?" goldbar":"");
+    b.innerHTML='<span class="lbl" title="'+esc(e.label)+'">'+esc(e.label)+'</span><span class="track"><span class="fill" style="width:'+(e.value/max*100).toFixed(1)+'%;'+(opts.color?("background:"+opts.color(i)):"")+'"></span></span><span class="val num">'+e.display+' <small>'+esc(e.sub||"")+'</small></span>';
+    b.addEventListener("click",()=>{ if(e.onClick) e.onClick(); });
+    bindTip(b,"<b>"+esc(e.label)+"</b><br>"+e.display+(e.sub?" — "+esc(e.sub):""));
+    el.appendChild(b);
+  });
+}
+function donut(el, entries, opts){
+  opts=opts||{}; const total=entries.reduce((a,e)=>a+e.value,0);
+  el.innerHTML="";
+  if(!total){ el.innerHTML='<div class="empty"><div class="big">لا توجد بيانات</div>ضمن الفلاتر الحالية</div>'; return; }
+  const size=190, sw=30, r=(size-sw)/2, c=2*Math.PI*r; let off=0;
+  const wrap=document.createElement("div"); wrap.className="donut-wrap";
+  const svgNS="http://www.w3.org/2000/svg"; const svg=document.createElementNS(svgNS,"svg");
+  svg.setAttribute("width",size); svg.setAttribute("height",size); svg.setAttribute("viewBox","0 0 "+size+" "+size);
+  const bg=document.createElementNS(svgNS,"circle"); bg.setAttribute("cx",size/2); bg.setAttribute("cy",size/2); bg.setAttribute("r",r); bg.setAttribute("fill","none"); bg.setAttribute("stroke","var(--surface2)"); bg.setAttribute("stroke-width",sw); svg.appendChild(bg);
+  entries.forEach((e,i)=>{
+    const frac=e.value/total, len=frac*c;
+    const seg=document.createElementNS(svgNS,"circle");
+    seg.setAttribute("cx",size/2); seg.setAttribute("cy",size/2); seg.setAttribute("r",r); seg.setAttribute("fill","none");
+    seg.setAttribute("stroke",PALETTE[i%PALETTE.length]); seg.setAttribute("stroke-width",sw);
+    seg.setAttribute("stroke-dasharray",Math.max(0,len-2)+" "+(c-len+2)); seg.setAttribute("stroke-dashoffset",-off);
+    seg.setAttribute("transform","rotate(-90 "+size/2+" "+size/2+")"); seg.style.cursor=e.onClick?"pointer":"default";
+    bindTip(seg,"<b>"+esc(e.label)+"</b><br>"+fmtN(e.value)+" عملية — "+(frac*100).toFixed(1)+"%");
+    if(e.onClick) seg.addEventListener("click",e.onClick);
+    svg.appendChild(seg); off+=len;
+  });
+  const t1=document.createElementNS(svgNS,"text"); t1.setAttribute("x",size/2); t1.setAttribute("y",size/2-4); t1.setAttribute("text-anchor","middle"); t1.setAttribute("font-size","26"); t1.setAttribute("font-weight","800"); t1.setAttribute("fill","var(--ink)"); t1.textContent=fmtN(total);
+  const t2=document.createElementNS(svgNS,"text"); t2.setAttribute("x",size/2); t2.setAttribute("y",size/2+18); t2.setAttribute("text-anchor","middle"); t2.setAttribute("font-size","11.5"); t2.setAttribute("fill","var(--ink3)"); t2.textContent=opts.centerLabel||"عملية";
+  svg.appendChild(t1); svg.appendChild(t2); wrap.appendChild(svg);
+  const leg=document.createElement("div"); leg.className="donut-legend";
+  entries.forEach((e,i)=>{ const b=document.createElement("button"); b.type="button";
+    b.innerHTML='<span class="dot" style="background:'+PALETTE[i%PALETTE.length]+'"></span><span>'+esc(e.label)+'</span><span class="lv num">'+fmtN(e.value)+'</span><span class="lp num">'+(e.value/total*100).toFixed(1)+'%</span>';
+    if(e.onClick) b.addEventListener("click",e.onClick); leg.appendChild(b); });
+  wrap.appendChild(leg); el.appendChild(wrap);
+}
+function comboChart(el, months){
+  el.innerHTML="";
+  if(!months.length){ el.innerHTML='<div class="empty"><div class="big">لا توجد بيانات زمنية</div></div>'; return; }
+  const W=760,H=290,pl=14,pr=52,pb=46,pt=16, iw=W-pl-pr, ih=H-pt-pb;
+  const maxC=Math.max(...months.map(m=>m.count)), maxA=Math.max(...months.map(m=>m.amount));
+  const svgNS="http://www.w3.org/2000/svg"; const svg=document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("width","100%");
+  const bw=iw/months.length;
+  for(let g=0; g<=4; g++){ const y=pt+ih-(ih*g/4); const ln=document.createElementNS(svgNS,"line"); ln.setAttribute("x1",pl); ln.setAttribute("x2",pl+iw); ln.setAttribute("y1",y); ln.setAttribute("y2",y); ln.setAttribute("stroke","var(--line)"); ln.setAttribute("stroke-width","1"); svg.appendChild(ln);
+    const tx=document.createElementNS(svgNS,"text"); tx.setAttribute("x",pl+iw+6); tx.setAttribute("y",y+4); tx.setAttribute("font-size","10.5"); tx.setAttribute("fill","var(--ink3)"); tx.textContent=fmtN(maxC*g/4); svg.appendChild(tx); }
+  let pts="";
+  months.forEach((m,i)=>{ const x=pl+bw*i+bw*0.18, w=bw*0.64, h=ih*(m.count/maxC), y=pt+ih-h;
+    const rect=document.createElementNS(svgNS,"rect"); rect.setAttribute("x",x); rect.setAttribute("y",y); rect.setAttribute("width",w); rect.setAttribute("height",h); rect.setAttribute("rx","3"); rect.setAttribute("fill","#0e7c7b"); rect.style.cursor="pointer";
+    bindTip(rect,"<b>"+monthLbl(m.k)+"</b><br>"+fmtN(m.count)+" عملية<br>الإجمالي: "+fmtM(m.amount)+" جنيه");
+    rect.addEventListener("click",()=>{ setMonthFilter(m.k); });
+    svg.appendChild(rect);
+    const ay=pt+ih-(maxA? ih*(m.amount/maxA):0); pts+=(pl+bw*i+bw/2)+","+ay+" ";
+    if(i%2===0 || months.length<=14){ const tx=document.createElementNS(svgNS,"text"); tx.setAttribute("x",pl+bw*i+bw/2); tx.setAttribute("y",H-26); tx.setAttribute("text-anchor","middle"); tx.setAttribute("font-size","10"); tx.setAttribute("fill","var(--ink3)"); tx.setAttribute("transform","rotate(-32 "+(pl+bw*i+bw/2)+" "+(H-26)+")"); tx.textContent=monthLbl(m.k); svg.appendChild(tx); }
+  });
+  const pln=document.createElementNS(svgNS,"polyline"); pln.setAttribute("points",pts.trim()); pln.setAttribute("fill","none"); pln.setAttribute("stroke","#d4a017"); pln.setAttribute("stroke-width","2.5"); pln.setAttribute("stroke-linejoin","round"); svg.appendChild(pln);
+  months.forEach((m,i)=>{ const ay=pt+ih-(maxA? ih*(m.amount/maxA):0); const dot=document.createElementNS(svgNS,"circle"); dot.setAttribute("cx",pl+bw*i+bw/2); dot.setAttribute("cy",ay); dot.setAttribute("r","3.5"); dot.setAttribute("fill","#d4a017"); bindTip(dot,"<b>"+monthLbl(m.k)+"</b><br>إجمالي المبالغ: "+fmtM(m.amount)+" جنيه"); svg.appendChild(dot); });
+  const sc=document.createElement("div"); sc.style.overflowX="auto"; sc.appendChild(svg); el.appendChild(sc);
+  const lg=document.createElement("div"); lg.style.cssText="display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:6px";
+  lg.innerHTML='<span><span class="dot" style="background:#0e7c7b;display:inline-block"></span> عدد العمليات</span><span><span class="dot" style="background:#d4a017;display:inline-block"></span> إجمالي المبالغ (جنيه)</span><span>اضغط على أي شهر لتصفية عملياته</span>';
+  el.appendChild(lg);
+}
+function areaChart(el, months){
+  el.innerHTML="";
+  if(!months.length){ el.innerHTML='<div class="empty"><div class="big">لا توجد بيانات زمنية</div></div>'; return; }
+  const W=760,H=250,pl=14,pr=16,pb=40,pt=14, iw=W-pl-pr, ih=H-pt-pb, maxA=Math.max(...months.map(m=>m.amount),1);
+  const svgNS="http://www.w3.org/2000/svg"; const svg=document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("width","100%");
+  const X=i=>pl+iw*(months.length===1?0.5:i/(months.length-1)), Y=v=>pt+ih-ih*(v/maxA);
+  let d="M "+X(0)+" "+Y(months[0].amount); months.forEach((m,i)=>{ if(i) d+=" L "+X(i)+" "+Y(m.amount); });
+  const area=d+" L "+X(months.length-1)+" "+(pt+ih)+" L "+X(0)+" "+(pt+ih)+" Z";
+  const p=document.createElementNS(svgNS,"path"); p.setAttribute("d",area); p.setAttribute("fill","rgba(14,124,123,.16)"); svg.appendChild(p);
+  const ln=document.createElementNS(svgNS,"path"); ln.setAttribute("d",d); ln.setAttribute("fill","none"); ln.setAttribute("stroke","#0e7c7b"); ln.setAttribute("stroke-width","2.5"); ln.setAttribute("stroke-linejoin","round"); svg.appendChild(ln);
+  months.forEach((m,i)=>{ const dot=document.createElementNS(svgNS,"circle"); dot.setAttribute("cx",X(i)); dot.setAttribute("cy",Y(m.amount)); dot.setAttribute("r","4"); dot.setAttribute("fill","#0e7c7b"); dot.style.cursor="pointer";
+    bindTip(dot,"<b>"+monthLbl(m.k)+"</b><br>"+fmtM(m.amount)+" جنيه — "+fmtN(m.count)+" عملية");
+    dot.addEventListener("click",()=>setMonthFilter(m.k)); svg.appendChild(dot);
+    if(i%2===0||months.length<=14){ const tx=document.createElementNS(svgNS,"text"); tx.setAttribute("x",X(i)); tx.setAttribute("y",H-18); tx.setAttribute("text-anchor","middle"); tx.setAttribute("font-size","10"); tx.setAttribute("fill","var(--ink3)"); tx.setAttribute("transform","rotate(-28 "+X(i)+" "+(H-18)+")"); tx.textContent=monthLbl(m.k); svg.appendChild(tx);} });
+  const sc=document.createElement("div"); sc.style.overflowX="auto"; sc.appendChild(svg); el.appendChild(sc);
+}
+function monthlyAgg(rows){
+  const m=new Map(); rows.forEach(r=>{ if(!r._month) return; if(!m.has(r._month)) m.set(r._month,{k:r._month,count:0,amount:0}); const o=m.get(r._month); o.count++; o.amount+=(typeof r.price==="number"?r.price:0); });
+  return Array.from(m.values()).sort((a,b)=>a.k<b.k?-1:1);
+}
+function setMonthFilter(k){
+  const [y,mo]=k.split("-").map(Number);
+  const from=new Date(y,mo-1,1), to=new Date(y,mo,0);
+  $("#dFrom").value=from.toISOString().slice(0,10); $("#dTo").value=to.toISOString().slice(0,10);
+  F.from=from; F.to=to; applyFilters(); switchView("operations");
+}
+</script>
+<script>
+"use strict";
+/* ================= بناء قوائم الفلاتر ================= */
+const DD_DEFS=[
+  {id:"stypes", field:"stype", label:"نوع الخدمة"},
+  {id:"subs", field:"sub", label:"التصنيف الفرعي"},
+  {id:"probs", field:"prob", label:"كود المشكلة"},
+  {id:"pays", field:"s1", label:"حالة الدفع"},
+  {id:"closes", field:"res", label:"حالة الإغلاق"},
+  {id:"provs", field:"prov", label:"مقدم الخدمة"}
+];
+function distinctVals(field){
+  const m=new Map(); DATA.forEach(r=>{ const k=val(r[field])||"__empty"; m.set(k,(m.get(k)||0)+1); });
+  return Array.from(m.entries()).sort((a,b)=>b[1]-a[1]);
+}
+DD_DEFS.forEach(def=>{
+  const dd=document.querySelector('[data-dd="'+def.id+'"]'); if(!dd) return;
+  const panel=dd.querySelector(".dd-panel"); const set=F[def.id];
+  const all=document.createElement("label"); all.className="dd-all";
+  all.innerHTML='<input type="checkbox"> كل القيم';
+  all.querySelector("input").addEventListener("change",e=>{ if(e.target.checked){ set.clear(); panel.querySelectorAll('input[data-v]').forEach(c=>c.checked=false); syncDD(def); applyFilters(); } });
+  panel.appendChild(all);
+  distinctVals(def.field).forEach(([v,count])=>{
+    const lab=document.createElement("label");
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.dataset.v=v;
+    cb.addEventListener("change",()=>{ if(cb.checked) set.add(v); else set.delete(v); all.querySelector("input").checked=set.size===0; syncDD(def); applyFilters(); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode((v==="__empty"?"(غير مُدخل)":v)+" — "+fmtN(count)));
+    panel.appendChild(lab);
+  });
+  dd.querySelector(".dd-btn").addEventListener("click",e=>{ e.stopPropagation(); $$(".dd.open").forEach(d=>{ if(d!==dd) d.classList.remove("open"); }); dd.classList.toggle("open"); });
+  panel.addEventListener("click",e=>e.stopPropagation());
+});
+document.addEventListener("click",()=>$$(".dd.open").forEach(d=>d.classList.remove("open")));
+function syncDD(def){
+  const dd=document.querySelector('[data-dd="'+def.id+'"]'); if(!dd) return;
+  const set=F[def.id]; const cnt=dd.querySelector(".cnt");
+  if(cnt){ cnt.hidden=set.size===0; cnt.textContent=set.size; }
+  dd.querySelector(".dd-btn").firstChild.textContent=set.size? ("محدد: "+set.size+" ") : "الكل ";
+  renderChips();
+}
+function renderChips(){
+  const box=$("#activeChips"); box.innerHTML="";
+  const names={stypes:"نوع الخدمة",subs:"التصنيف",probs:"المشكلة",pays:"الدفع",closes:"الإغلاق",provs:"المقدم"};
+  Object.keys(names).forEach(k=>{ F[k].forEach(v=>{
+    const c=document.createElement("span"); c.className="chip";
+    c.innerHTML=esc(names[k])+": "+esc(v==="__empty"?"غير مُدخل":v)+' <button type="button" aria-label="إزالة">×</button>';
+    c.querySelector("button").addEventListener("click",()=>{ F[k].delete(v);
+      const dd=document.querySelector('[data-dd="'+k+'"]'); if(dd){ dd.querySelectorAll("input[data-v]").forEach(cb=>{ if(cb.dataset.v===v) cb.checked=false; }); }
+      const def=DD_DEFS.find(d=>d.id===k); if(def) syncDD(def); applyFilters(); });
+    box.appendChild(c); }); });
+  if(F.from||F.to){ const c=document.createElement("span"); c.className="chip";
+    c.innerHTML="التاريخ: "+(F.from?F.from.toLocaleDateString("en-GB"):"…")+" ← "+(F.to?F.to.toLocaleDateString("en-GB"):"…")+' <button type="button" aria-label="إزالة">×</button>';
+    c.querySelector("button").addEventListener("click",()=>{ F.from=F.to=null; $("#dFrom").value=""; $("#dTo").value=""; renderChips(); applyFilters(); });
+    box.appendChild(c); }
+  const st=stats(filtered);
+  $("#resultLine").innerHTML="عرض <b class='num'>"+fmtN(filtered.length)+"</b> من <b class='num'>"+fmtN(DATA.length)+"</b> عملية — إجمالي القيمة المعروضة: <b class='num'>"+fmtM(st.total)+" جنيه</b>";
+}
+$("#q").addEventListener("input",e=>{ F.q=e.target.value; applyFilters(); });
+$("#dFrom").addEventListener("change",e=>{ F.from=e.target.value? new Date(e.target.value+"T00:00:00"):null; renderChips(); applyFilters(); });
+$("#dTo").addEventListener("change",e=>{ F.to=e.target.value? new Date(e.target.value+"T23:59:59"):null; renderChips(); applyFilters(); });
+$("#clearBtn").addEventListener("click",()=>{
+  F.q=""; F.from=F.to=null; $("#q").value=""; $("#dFrom").value=""; $("#dTo").value="";
+  DD_DEFS.forEach(def=>{ F[def.id].clear(); const dd=document.querySelector('[data-dd="'+def.id+'"]'); if(dd) dd.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false); syncDD(def); });
+  renderChips(); applyFilters();
+});
+
+/* ================= لوحة المعلومات ================= */
+const KPI_ICONS={
+  ops:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  money:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  avg:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19 9 12l4 3 7-9"/></svg>',
+  paid:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg>',
+  closed:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  types:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+};
+function renderKPIs(st){
+  const cards=[
+    {ic:"ops", t:"إجمالي العمليات", v:fmtN(st.n), d:"من أصل "+fmtN(DATA.length)+" عملية في التقرير"},
+    {ic:"money", t:"إجمالي قيمة العمليات", v:fmtM(st.total), d:"جنيه مصري — الوسيط "+fmtM(st.median)+" جنيه", gold:true},
+    {ic:"avg", t:"متوسط قيمة العملية", v:fmtM(st.avg), d:"جنيه مصري لكل عملية"},
+    {ic:"paid", t:"العمليات المدفوعة", v:fmtN(st.paid), d:fmtP(st.paid,st.n)+" من المعروض — حالة الدفع Paid"},
+    {ic:"closed", t:"العمليات المغلقة", v:fmtN(st.resolved), d:fmtP(st.resolved,st.n)+" — حالة الإغلاق Resolved"},
+    {ic:"types", t:"أنواع الخدمات", v:fmtN(st.types), d:"نوع خدمة مسجل (Service Type)"}
+  ];
+  $("#kpis").innerHTML=cards.map(c=>'<div class="kpi'+(c.gold?" gold":"")+'"><div class="ic">'+KPI_ICONS[c.ic]+'</div><div class="v num">'+c.v+(c.gold?' <small>EGP</small>':"")+'</div><div class="t">'+c.t+'</div><div class="d">'+c.d+'</div></div>').join("");
+}
+function gotoOps(setFn){ setFn(); applyFilters(); switchView("operations"); }
+function renderDashboard(st){
+  renderKPIs(st);
+  comboChart($("#chTime"), monthlyAgg(filtered));
+  const resMap=groupCount(filtered,r=>val(r.res)||"غير مُدخل");
+  donut($("#chStatus"), Array.from(resMap.entries()).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,onClick:()=>gotoOps(()=>{F.closes.clear();F.closes.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
+  const subMap=groupCount(filtered,r=>val(r.sub)||"غير مُدخل");
+  const topSubs=Array.from(subMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  hbars($("#chTopSub"), topSubs.map(([k,v])=>({label:k,value:v,display:fmtN(v),sub:fmtP(v,filtered.length),onClick:()=>gotoOps(()=>{F.subs.clear();F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
+  const amtType=groupSum(filtered,r=>val(r.stype)||"غير مُدخل");
+  hbars($("#chAmtType"), Array.from(amtType.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({label:k,value:v,display:fmtM(v),sub:"جنيه",onClick:()=>gotoOps(()=>{F.stypes.clear();F.stypes.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})), {gold:true});
+  const typeMap=groupCount(filtered,r=>val(r.stype)||"غير مُدخل");
+  const typeSorted=Array.from(typeMap.entries()).sort((a,b)=>b[1]-a[1]);
+  const typeEntries=typeSorted.slice(0,7).map(([k,v])=>({label:k,value:v,onClick:()=>gotoOps(()=>{F.stypes.clear();F.stypes.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})}));
+  if(typeSorted.length>7){ const tail=typeSorted.slice(7); const tailSum=tail.reduce((a,e)=>a+e[1],0);
+    typeEntries.push({label:"أنواع أخرى ("+tail.length+")",value:tailSum,onClick:()=>gotoOps(()=>{F.stypes.clear(); tail.forEach(([k])=>F.stypes.add(k==="غير مُدخل"?"__empty":k)); syncAllDD();})}); }
+  donut($("#chTypeDonut"), typeEntries);
+  const fields=[["رقم الحالة","case"],["رقم أمر العمل","wo"],["نوع الخدمة","stype"],["التصنيف الفرعي","sub"],["كود المشكلة","prob"],["المشروع","proj"],["كود موقع الوحدة","loc"],["الوصف / التعليق","commentAr"],["تاريخ الدفع",null]];
+  const compEl=$("#chComplete"); compEl.innerHTML="";
+  fields.forEach(([lbl,f])=>{ const filled=f? filtered.filter(r=>val(r[f])).length : filtered.filter(r=>r._payStr).length;
+    const row=document.createElement("div"); row.className="hbar"; row.style.cursor="default";
+    row.innerHTML='<span class="lbl">'+lbl+'</span><span class="track"><span class="fill" style="width:'+pct(filled,filtered.length).toFixed(1)+'%"></span></span><span class="val num">'+fmtP(filled,filtered.length)+' <small>'+fmtN(filled)+'/'+fmtN(filtered.length)+'</small></span>';
+    compEl.appendChild(row); });
+  renderInsights(st);
+}
+function isDamage(r){ const a=(r.commentAr||""); const o=(r.comment||"").toLowerCase();
+  return ["تلفيات","أضرار","ضرر","تلف"].some(k=>a.includes(k)) || o.includes("damage"); }
+function renderInsights(st){
+  const box=$("#insights"); const items=[];
+  if(!filtered.length){ box.innerHTML='<div class="empty"><div class="big">لا توجد نتائج مطابقة</div>جرّب تخفيف الفلاتر أو مسحها لعرض التحليلات</div>'; return; }
+  const subMap=groupCount(filtered,r=>val(r.sub)||"غير مُدخل");
+  const subsSorted=Array.from(subMap.entries()).sort((a,b)=>b[1]-a[1]);
+  if(subsSorted.length){ const [k,v]=subsSorted[0];
+    items.push({t:"أكثر خدمة تكرارًا هي «"+k+"» بعدد <b>"+fmtN(v)+"</b> عملية، أي <b>"+fmtP(v,filtered.length)+"</b> من إجمالي العمليات المعروضة."});
+    const top4=subsSorted.slice(0,4).reduce((a,e)=>a+e[1],0);
+    items.push({t:"أعلى 4 تصنيفات فرعية تستحوذ على <b>"+fmtN(top4)+"</b> عملية (<b>"+fmtP(top4,filtered.length)+"</b>) — تركّز واضح في عدد محدود من أنواع الأعطال."}); }
+  const dmg=filtered.filter(isDamage); const dmgSum=dmg.reduce((a,r)=>a+(r.price||0),0);
+  if(dmg.length) items.push({t:"سجلات التلفيات: <b>"+fmtN(dmg.length)+"</b> عملية يذكر وصفها تلفيات أو أضرارًا بقيمة <b>"+fmtM(dmgSum)+" جنيه</b> (<b>"+fmtP(dmgSum,st.total)+"</b> من إجمالي القيمة).", warn:true});
+  const big=filtered.filter(r=>typeof r.price==="number"&&r.price>10000); const bigSum=big.reduce((a,r)=>a+r.price,0);
+  if(big.length) items.push({t:"العمليات الكبيرة: <b>"+fmtN(big.length)+"</b> عملية فقط تتجاوز 10,000 جنيه لكنها تمثل <b>"+fmtM(bigSum)+" جنيه</b> (<b>"+fmtP(bigSum,st.total)+"</b> من القيمة) — أثر مالي غير متناسب مع عددها.", warn:true});
+  items.push({t:"متوسط العملية <b>"+fmtM(st.avg)+" جنيه</b> بينما الوسيط <b>"+fmtM(st.median)+" جنيه</b> — الفارق يعكس وجود عمليات مرتفعة القيمة ترفع المتوسط."});
+  const months=monthlyAgg(filtered);
+  if(months.length){ const peak=months.reduce((a,m)=>m.count>a.count?m:a,months[0]);
+    items.push({t:"ذروة النشاط في <b>"+monthLbl(peak.k)+"</b> بعدد <b>"+fmtN(peak.count)+"</b> عملية وبقيمة <b>"+fmtM(peak.amount)+" جنيه</b>. الفترة المشمولة: من "+monthLbl(months[0].k)+" إلى "+monthLbl(months[months.length-1].k)+"."}); }
+  const missType=filtered.filter(r=>!val(r.stype)).length, missProb=filtered.filter(r=>!val(r.prob)).length;
+  if(missType||missProb) items.push({t:"تنبيه اكتمال بيانات: نوع الخدمة غير مسجل في <b>"+fmtN(missType)+"</b> سجل وكود المشكلة في <b>"+fmtN(missProb)+"</b> سجل — تحليلات هذين البعدين تغطي السجلات المعبّأة فقط.", warn:true});
+  const planned=filtered.filter(r=>r.res==="Planned").length;
+  if(planned) items.push({t:"يوجد <b>"+fmtN(planned)+"</b> سجل بكود حل «Planned» رغم حالتي Paid وResolved — يستحق المراجعة مع مصدر البيانات.", warn:true});
+  const ico='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19 9 12l4 3 7-9"/></svg>';
+  const icoW='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5m0 3.5v.5M10.3 3.8 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/></svg>';
+  box.innerHTML=items.map(i=>'<div class="insight'+(i.warn?" warn":"")+'"><div class="ic">'+(i.warn?icoW:ico)+'</div><p>'+i.t+'</p></div>').join("");
+}
+function syncAllDD(){ DD_DEFS.forEach(syncDD); }
+</script>
+<script>
+"use strict";
+/* ================= جدول العمليات ================= */
+const COLS=[
+  {k:"case", t:"رقم الحالة", on:true},{k:"wo", t:"رقم أمر العمل", on:true},
+  {k:"s1", t:"حالة الدفع (Status)", on:true},{k:"s2", t:"حالة الإغلاق (Status)", on:true},
+  {k:"res", t:"كود الحل", on:false},{k:"prov", t:"مقدم الخدمة", on:false},
+  {k:"stype", t:"نوع الخدمة", on:true},{k:"sub", t:"التصنيف الفرعي", on:true},
+  {k:"prob", t:"كود المشكلة", on:false},{k:"proj", t:"المشروع", on:false},{k:"loc", t:"كود موقع الوحدة", on:false},
+  {k:"price", t:"إجمالي السعر (جنيه)", on:true},{k:"pdate", t:"تاريخ الدفع", on:false},{k:"pdt", t:"تاريخ ووقت الدفع", on:false},
+  {k:"created", t:"تاريخ إنشاء الحالة", on:true},{k:"expclose", t:"تاريخ الإغلاق المتوقع", on:false},
+  {k:"commentAr", t:"الوصف المختصر (Comment)", on:true}
+];
+let page=1, pageSize=25, sortKey="created", sortDir=-1;
+const colPanel=$("#colPanel");
+COLS.forEach(c=>{ const lab=document.createElement("label"); const cb=document.createElement("input");
+  cb.type="checkbox"; cb.checked=c.on; cb.addEventListener("change",()=>{ c.on=cb.checked; renderTable(); });
+  lab.appendChild(cb); lab.appendChild(document.createTextNode(c.t)); colPanel.appendChild(lab); });
+colPanel.addEventListener("click",e=>e.stopPropagation());
+$("#pageSize").addEventListener("change",e=>{ pageSize=+e.target.value; page=1; renderTable(); });
+function cellVal(r,k){
+  if(k==="price") return '<span class="num">'+fmtM(r.price)+'</span>';
+  if(k==="s1") return r.s1? '<span class="badge paid">'+esc(r.s1)+'</span>' : EMPTY;
+  if(k==="s2") return r.s2? '<span class="badge res">'+esc(r.s2)+'</span>' : EMPTY;
+  if(k==="res") return r.res==="Planned"? '<span class="badge plan">Planned</span>' : (r.res? '<span class="badge grey">'+esc(r.res)+'</span>' : EMPTY);
+  if(k==="commentAr") return r.commentAr? '<span class="cmt" title="'+esc(r.comment||r.commentAr)+'">'+esc(r.commentAr)+'</span>' : '<span style="color:var(--ink3)">بدون وصف</span>';
+  if(k==="case"||k==="wo") return '<span class="num ltr" style="display:inline-block">'+esc(r[k])+'</span>';
+  const v=val(r[k]); return v? esc(v) : '<span style="color:var(--ink3)">'+EMPTY+'</span>';
+}
+function sortRows(rows){
+  const k=sortKey; return rows.slice().sort((a,b)=>{
+    let x,y;
+    if(k==="price"){ x=a.price??-Infinity; y=b.price??-Infinity; return (x-y)*sortDir; }
+    if(k==="created"){ x=a._cd? a._cd.getTime():-Infinity; y=b._cd? b._cd.getTime():-Infinity; return (x-y)*sortDir; }
+    x=String(a[k]??""); y=String(b[k]??""); return x.localeCompare(y,"en")*sortDir;
+  });
+}
+function renderTable(){
+  const rows=sortRows(filtered); const vis=COLS.filter(c=>c.on);
+  const thead=$("#opsTable thead");
+  thead.innerHTML="<tr>"+vis.map(c=>'<th data-k="'+c.k+'">'+c.t+(sortKey===c.k? ' <span class="arr">'+(sortDir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
+  thead.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{ const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderTable(); }));
+  const pages=Math.max(1,Math.ceil(rows.length/pageSize)); if(page>pages) page=pages;
+  const slice=rows.slice((page-1)*pageSize, page*pageSize);
+  const tbody=$("#opsTable tbody");
+  tbody.innerHTML=slice.length? slice.map(r=>"<tr data-i='"+r.i+"'>"+vis.map(c=>'<td class="'+(c.k==="price"?"money":"")+'">'+cellVal(r,c.k)+"</td>").join("")+"</tr>").join("")
+    : '<tr><td colspan="'+vis.length+'"><div class="empty"><div class="big">لا توجد عمليات مطابقة</div>عدّل الفلاتر أو امسحها لعرض نتائج أخرى</div></td></tr>';
+  tbody.querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>openDrawer(+tr.dataset.i)));
+  const cards=$("#opCards");
+  cards.innerHTML=slice.length? slice.map(r=>'<button type="button" class="op-card" data-i="'+r.i+'"><span class="r1"><span><b>حالة <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></b> · أمر عمل <span class="num ltr" style="display:inline-block">'+esc(r.wo||"—")+'</span></span><span class="amt num">'+fmtM(r.price)+' ج</span></span><span class="meta">'+esc(r.commentAr||"بدون وصف")+"<br>"+esc(val(r.sub)||"")+(r.created? " · أُنشئت "+esc(r.created):"")+'</span><span style="margin-top:7px;display:flex;gap:6px">'+(r.s1?'<span class="badge paid">'+esc(r.s1)+"</span>":"")+(r.s2?'<span class="badge res">'+esc(r.s2)+"</span>":"")+(r.res==="Planned"?'<span class="badge plan">Planned</span>':"")+"</span></button>").join("")
+    : '<div class="empty"><div class="big">لا توجد عمليات مطابقة</div>عدّل الفلاتر أو امسحها</div>';
+  cards.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>openDrawer(+b.dataset.i)));
+  $("#tblCount").textContent="— "+fmtN(rows.length)+" نتيجة";
+  const pg=$("#pager"); let btns="";
+  btns+='<button '+(page<=1?"disabled":"")+' data-pg="prev">السابق</button>';
+  const win=[]; for(let p=1;p<=pages;p++){ if(p===1||p===pages||Math.abs(p-page)<=1) win.push(p); }
+  let last=0; win.forEach(p=>{ if(p-last>1) btns+='<span style="color:var(--ink3)">…</span>'; btns+='<button data-pg="'+p+'" class="'+(p===page?"cur":"")+'">'+p+"</button>"; last=p; });
+  btns+='<button '+(page>=pages?"disabled":"")+' data-pg="next">التالي</button>';
+  btns+='<span class="info">صفحة '+fmtN(page)+' من '+fmtN(pages)+' — '+fmtN(rows.length)+' عملية</span>';
+  pg.innerHTML=btns;
+  pg.querySelectorAll("button[data-pg]").forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.pg; if(v==="prev")page--; else if(v==="next")page++; else page=+v; renderTable(); }));
+}
+
+/* ================= تفاصيل العملية ================= */
+function drow(k,v,emptyOk){ return '<div class="drow"><span class="k">'+k+'</span><span class="val'+(v?"":" empty-v")+'">'+(v?esc(v):"غير مُدخل")+"</span></div>"; }
+function openDrawer(i){
+  const r=DATA.find(x=>x.i===i); if(!r) return;
+  const d=$("#drawer");
+  d.innerHTML='<header><button id="drawerClose" aria-label="إغلاق">✕</button><div class="case">حالة رقم <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></div><div class="wo">أمر العمل <span class="num ltr" style="display:inline-block">'+esc(r.wo||"—")+'</span> · '+esc(val(r.proj)||"مشروع غير مُدخل")+'</div></header>'
+  +'<div class="amt-band"><span style="font-weight:700;color:var(--gold)">قيمة العملية</span><span class="v num">'+fmtM(r.price)+' <small style="font-size:12px">جنيه</small></span></div>'
+  +'<div style="margin:14px 20px 0;display:flex;gap:7px;flex-wrap:wrap">'+(r.s1?'<span class="badge paid">'+esc(r.s1)+" — مدفوعة</span>":"")+(r.s2?'<span class="badge res">'+esc(r.s2)+" — مغلقة</span>":"")+(r.res?'<span class="badge '+(r.res==="Planned"?"plan":"grey")+'">'+esc(r.res)+"</span>":"")+"</div>"
+  +'<div class="dgroup"><h4>بيانات الحالة</h4>'
+  + drow("رقم الحالة", r._case) + drow("رقم أمر العمل", r.wo)
+  + drow("حالة الدفع (Status)", r.s1) + drow("حالة الإغلاق (Status)", r.s2) + drow("كود الحل", r.res)
+  + drow("مقدم الخدمة", r.prov) +'</div>'
+  +'<div class="dgroup"><h4>الخدمة والموقع</h4>'
+  + drow("نوع الخدمة", r.stype) + drow("التصنيف الفرعي", r.sub) + drow("كود المشكلة", r.prob)
+  + drow("المشروع", r.proj) + drow("كود موقع الوحدة", r.loc) +'</div>'
+  +'<div class="dgroup"><h4>التواريخ</h4>'
+  + drow("تاريخ إنشاء الحالة", r.created) + drow("تاريخ الدفع", r._payStr) + drow("موعد الإغلاق المتوقع", r.expclose) +'</div>'
+  +'<div class="dgroup"><h4>الوصف المختصر (بالعربية)</h4><div class="comment-box">'+(r.commentAr? esc(r.commentAr):'<span style="color:var(--ink3)">لا يوجد وصف لهذه العملية في المصدر</span>')+'</div></div>'
+  +'<div class="dgroup"><h4>التعليق الأصلي كما ورد في التقرير</h4><div class="comment-box orig">'+(r.comment? esc(r.comment):'<span style="color:var(--ink3)">لا يوجد تعليق أصلي</span>')+'</div></div>';
+  d.classList.add("show"); $("#drawerScrim").classList.add("show");
+  $("#drawerClose").addEventListener("click",closeDrawer);
+}
+function closeDrawer(){ $("#drawer").classList.remove("show"); $("#drawerScrim").classList.remove("show"); }
+$("#drawerScrim").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); $$(".dd.open").forEach(d=>d.classList.remove("open")); } });
+
+/* ================= تحليل الخدمات ================= */
+function renderServices(){
+  const probMap=groupCount(filtered,r=>val(r.prob)||"غير مُدخل");
+  donut($("#chProb"), Array.from(probMap.entries()).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,onClick:()=>gotoOps(()=>{F.probs.clear();F.probs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
+  areaChart($("#chArea"), monthlyAgg(filtered));
+  const costMap=groupSum(filtered,r=>val(r.sub)||"غير مُدخل");
+  hbars($("#chCostSub"), Array.from(costMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({label:k,value:v,display:fmtM(v),sub:"جنيه",onClick:()=>gotoOps(()=>{F.subs.clear();F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})), {gold:true});
+  const subMap=groupCount(filtered,r=>val(r.sub)||"غير مُدخل");
+  const least=Array.from(subMap.entries()).sort((a,b)=>a[1]-b[1]).slice(0,8);
+  hbars($("#chLeastSub"), least.map(([k,v])=>({label:k,value:v,display:fmtN(v),sub:"عملية",onClick:()=>gotoOps(()=>{F.subs.clear();F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
+  const st=stats(filtered);
+  const rowsBySub={}; filtered.forEach(r=>{ const k=val(r.sub)||"غير مُدخل"; (rowsBySub[k]=rowsBySub[k]||[]).push(r); });
+  const svcBody=$("#svcTable tbody");
+  svcBody.innerHTML=Object.entries(rowsBySub).sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>{
+    const tot=rs.reduce((a,r)=>a+(r.price||0),0); const mx=Math.max(...rs.map(r=>r.price||0));
+    return '<tr data-k="'+esc(k)+'"><td>'+esc(k)+'</td><td class="num">'+fmtN(rs.length)+'</td><td class="num">'+fmtM(tot)+'</td><td class="num">'+fmtM(rs.length?tot/rs.length:0)+'</td><td class="num">'+fmtM(mx)+'</td><td class="num">'+fmtP(tot,st.total)+"</td></tr>"; }).join("") || '<tr><td colspan="6"><div class="empty"><div class="big">لا توجد بيانات</div></div></td></tr>';
+  svcBody.querySelectorAll("tr[data-k]").forEach(tr=>tr.addEventListener("click",()=>gotoOps(()=>{ const k=tr.dataset.k; F.subs.clear(); F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD(); })));
+  const rowsByType={}; filtered.forEach(r=>{ const k=val(r.stype)||"غير مُدخل"; (rowsByType[k]=rowsByType[k]||[]).push(r); });
+  const typeBody=$("#typeTable tbody");
+  typeBody.innerHTML=Object.entries(rowsByType).sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>{
+    const tot=rs.reduce((a,r)=>a+(r.price||0),0);
+    return '<tr data-k="'+esc(k)+'"><td>'+esc(k)+'</td><td class="num">'+fmtN(rs.length)+'</td><td class="num">'+fmtM(tot)+'</td><td class="num">'+fmtM(rs.length?tot/rs.length:0)+'</td><td class="num">'+fmtP(tot,st.total)+"</td></tr>"; }).join("") || '<tr><td colspan="5"><div class="empty"><div class="big">لا توجد بيانات</div></div></td></tr>';
+  typeBody.querySelectorAll("tr[data-k]").forEach(tr=>tr.addEventListener("click",()=>gotoOps(()=>{ const k=tr.dataset.k; F.stypes.clear(); F.stypes.add(k==="غير مُدخل"?"__empty":k); syncAllDD(); })));
+}
+
+/* ================= التصدير والطباعة ================= */
+const EXPORT_COLS=[["حالة الدفع (Status)","s1"],["مقدم الخدمة","prov"],["حالة الإغلاق (Status)","s2"],["كود الحل","res"],["رقم أمر العمل","wo"],["نوع الخدمة","stype"],["التصنيف الفرعي","sub"],["كود المشكلة","prob"],["المشروع","proj"],["كود موقع الوحدة","loc"],["إجمالي السعر","price"],["تاريخ الدفع","pdate"],["تاريخ ووقت الدفع","pdt"],["تاريخ إنشاء الحالة","created"],["تاريخ الإغلاق المتوقع","expclose"],["الوصف المختصر","commentAr"],["التعليق الأصلي","comment"],["رقم الحالة","case"]];
+function download(name, content, type){ const b=new Blob([content],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },400); }
+function exportCSV(){
+  const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
+  const lines=[EXPORT_COLS.map(c=>q(c[0])).join(",")];
+  sortRows(filtered).forEach(r=>lines.push(EXPORT_COLS.map(c=>q(r[c[1]]??"")).join(",")));
+  download("fawry-mivida-operations.csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8");
+}
+function exportXLS(){
+  const head=EXPORT_COLS.map(c=>"<th>"+esc(c[0])+"</th>").join("");
+  const body=sortRows(filtered).map(r=>"<tr>"+EXPORT_COLS.map(c=>"<td>"+esc(r[c[1]]??"")+"</td>").join("")+"</tr>").join("");
+  download("fawry-mivida-operations.xls",'<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>'+head+"</tr>"+body+"</table></body></html>","application/vnd.ms-excel");
+}
+$("#csvBtn").addEventListener("click",exportCSV);
+$("#csvBtn2").addEventListener("click",exportCSV);
+$("#xlsBtn").addEventListener("click",exportXLS);
+$("#printBtn").addEventListener("click",()=>{
+  const st=stats(filtered);
+  const subMap=groupCount(filtered,r=>val(r.sub)||"غير مُدخل");
+  const top=Array.from(subMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const ins=Array.from($("#insights").querySelectorAll("p")).map(p=>"<li>"+p.textContent+"</li>").join("");
+  const doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملخص تنفيذي — FAWRY | MIVIDA</title><style>body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#12233d;margin:36px;line-height:1.8}h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:24px 0 8px;border-bottom:2px solid #0e7c7b;padding-bottom:5px}.sub{color:#54657d;font-size:13px}.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.pk div{border:1px solid #dde3ec;border-radius:10px;padding:10px 14px;font-size:13px}.pk b{font-size:20px;display:block}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#0a1e3c;color:#fff;text-align:right;padding:8px 10px}td{border-top:1px solid #dde3ec;padding:8px 10px}li{margin-bottom:5px;font-size:14px}@media print{body{margin:12px}}</style></head><body>'
+  +'<h1>FAWRY | MIVIDA — ملخص تنفيذي لعمليات ميفيدا</h1><div class="sub">تقرير Fawry — Mivida Scheduled · النتائج المشمولة: '+fmtN(filtered.length)+' من '+fmtN(DATA.length)+' عملية (حسب الفلاتر الحالية في المنصة) · افتح هذا الملف في المتصفح لطباعته أو حفظه PDF</div>'
+  +'<div class="pk"><div>إجمالي العمليات<b>'+fmtN(st.n)+'</b></div><div>إجمالي القيمة (جنيه)<b>'+fmtM(st.total)+'</b></div><div>متوسط العملية (جنيه)<b>'+fmtM(st.avg)+'</b></div><div>العمليات المدفوعة<b>'+fmtN(st.paid)+'</b></div><div>العمليات المغلقة<b>'+fmtN(st.resolved)+'</b></div><div>أنواع الخدمات<b>'+fmtN(st.types)+'</b></div></div>'
+  +"<h2>أبرز المؤشرات والتحليلات</h2><ul>"+ins+"</ul>"
+  +'<h2>أكثر الخدمات تكرارًا</h2><table><thead><tr><th>التصنيف الفرعي</th><th>العمليات</th><th>النسبة</th></tr></thead><tbody>'
+  + top.map(([k,v])=>"<tr><td>"+esc(k)+"</td><td>"+fmtN(v)+"</td><td>"+fmtP(v,filtered.length)+"</td></tr>").join("")+"</tbody></table></body></html>";
+  download("fawry-mivida-executive-summary.html",doc,"text/html;charset=utf-8");
+});
+
+/* ================= التنقل والمظهر ================= */
+const TITLES={dashboard:["لوحة المعلومات التنفيذية","نظرة شاملة على عمليات الصيانة المدفوعة — مشروع ميفيدا"],operations:["سجل العمليات","جميع عمليات التقرير بكل حقولها الأصلية — اضغط على أي عملية لعرض تفاصيلها"],services:["تحليل الخدمات والمشكلات","مقارنة التصنيفات وأنواع الخدمات من حيث التكرار والتكلفة"]};
+function switchView(v){
+  $$("#mainNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  $$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+  $("#viewTitle").textContent=TITLES[v][0]; $("#viewSub").textContent=TITLES[v][1];
+  $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$("#mainNav button").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+$("#menuBtn").addEventListener("click",()=>{ $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); });
+$("#scrim").addEventListener("click",()=>{ $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show"); });
+$("#collapseBtn").addEventListener("click",()=>{ const sb=$("#sidebar"); sb.classList.toggle("collapsed"); $("#collapseBtn").textContent=sb.classList.contains("collapsed")?"توسيع القائمة":"طي القائمة"; });
+(function initTheme(){
+  const dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  $("#themeBtn").addEventListener("click",()=>{ document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark"; });
+})();
+
+/* ================= الإقلاع ================= */
+function renderAll(){ const st=stats(filtered); renderDashboard(st); renderTable(); renderServices(); renderChips(); }
+(function boot(){
+  const dates=DATA.map(r=>r._cd).filter(Boolean).sort((a,b)=>a-b);
+  $("#sideMeta").textContent=DATA.length+" عملية · "+(dates.length? dates[0].toLocaleDateString("en-GB")+" — "+dates[dates.length-1].toLocaleDateString("en-GB") : "");
+  renderAll();
+  setTimeout(()=>$("#splash").classList.add("hide"),650);
+})();
+</script>
+</body>
+</html>
