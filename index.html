@@ -27,8 +27,9 @@
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65;overflow-x:clip;max-width:100vw;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img,svg,table{max-width:100%}
 button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
@@ -92,7 +93,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dd{position:relative}
 .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px;min-height:2.5rem}
 .dd-btn .cnt{background:var(--teal);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:1.7;font-weight:700}
-.dd-panel{position:absolute;top:calc(100% + 6px);right:0;min-width:250px;max-width:320px;max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:8px;z-index:80;display:none}
+.dd-panel{position:absolute;top:calc(100% + 6px);right:0;min-width:min(250px,calc(100vw - 24px));max-width:min(320px,calc(100vw - 24px));max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:8px;z-index:80;display:none}
 .dd.open .dd-panel{display:block}
 .dd-panel label{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;font-size:13.5px;color:var(--ink);cursor:pointer;font-weight:500;min-height:2.25rem}
 .dd-panel label:hover{background:var(--surface2)}
@@ -266,27 +267,105 @@ table.mini tbody tr{cursor:pointer}
   #printSheet li{margin-bottom:5px;font-size:13.5px}
 }
 
+/* ---------- Bottom nav (mobile only) ---------- */
+.bnav{display:none}
+.filters-toggle{display:none}
+
 @media (max-width:1240px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){
   .grid2,.grid21,.grid3{grid-template-columns:1fr}
-  aside{position:fixed;top:0;bottom:0;inset-inline-start:0;transform:translateX(110%);width:250px;flex-basis:250px}
-  [dir="rtl"] aside{transform:translateX(110%)}
-  aside.open{transform:none;box-shadow:var(--shadow-lg)}
-  aside.collapsed{width:250px;flex-basis:250px}
+  .app{flex-direction:column}
+  aside{position:static;transform:none;visibility:visible;width:100%;flex-basis:auto;height:auto}
+  aside .brand{padding:14px 16px 10px}
+  aside nav{flex-direction:row;flex-wrap:wrap;padding:10px 12px}
+  aside nav button{flex:1;justify-content:center}
+  aside .side-foot{padding:10px 16px 14px}
+  aside.collapsed{width:100%;flex-basis:auto}
   aside.collapsed .brand .ar,aside.collapsed nav button span,aside.collapsed .side-foot,aside.collapsed .brand .en{display:block}
   aside.collapsed nav button{justify-content:flex-start}
   .scrim{display:block;position:fixed;inset:0;background:rgba(6,17,36,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
   .scrim.show{opacity:1;pointer-events:auto}
-  #menuBtn{display:inline-flex}
   aside .collapse-btn{display:none}
+  aside nav button{min-height:48px}
   .content{padding:14px 12px 26px}
-  .filters{margin:14px 12px 0}
-  .topbar{padding:10px 12px}
+  .filters{margin:14px 12px 0;padding:12px}
+  .topbar{padding:10px 12px;gap:8px}
+  .topbar h1{font-size:17px;line-height:1.4}
+  .topbar .sub{font-size:11.5px}
+  .topbar .spacer{display:none}
+  .topbar>div:nth-child(2){flex:1 1 calc(100% - 52px);min-width:0}
+  .topbar .btn{flex:1 1 30%;justify-content:center;padding:8px 6px;font-size:12.5px;min-height:44px}
   .table-wrap{display:none}
   .op-cards{display:flex}
-  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  /* Touch targets ≥44px */
+  .btn,.dd-btn{min-height:44px}
+  .icon-btn{width:44px;height:44px;flex:0 0 44px}
+  .fgroup input[type="date"],.fgroup input[type="search"],.table-tools select{font-size:16px;min-height:44px}
+  .dd-panel label{min-height:44px}
+  .pager button{min-width:44px;height:44px}
+  .pager .info{margin-inline-start:0;width:100%;text-align:center;order:5}
+  .chip{padding-top:5px;padding-bottom:5px}
+  .chip button{width:26px;height:26px;min-height:26px}
+  .drawer header button{width:44px;height:44px}
+  .hbar{min-height:44px}
+  .donut-legend button{min-height:44px}
+  /* Collapsible filters */
+  .filters-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);font-size:14px;font-weight:800;margin-bottom:12px}
+  .filters-toggle svg{transition:transform .2s;flex:0 0 18px}
+  .filters.collapsed .filters-toggle{margin-bottom:0}
+  .filters.collapsed .filters-toggle svg{transform:rotate(-90deg)}
+  .filters.collapsed .row{display:none}
+  .filters .row{gap:10px}
+  .fgroup{flex:1 1 44%;min-width:0}
+  /* Bottom navigation bar */
+  .bnav{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:54;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),0px));gap:6px}
+  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:12px;background:transparent;color:var(--ink2);font-size:11.5px;font-weight:700;font-family:inherit}
+  .bnav button.active{background:var(--teal-soft);color:var(--teal)}
+  body{padding-bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .drawer{padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
+  .donut-wrap{justify-content:center}
 }
-@media (max-width:480px){.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:20px}}
+@media (max-width:640px){
+  .fgroup{flex:1 1 100%}
+  .kpi{padding:13px 12px}
+  .kpi .ic{width:34px;height:34px;margin-bottom:8px}
+  .kpi .v{font-size:clamp(16px,5.1vw,21px);white-space:nowrap}
+  .kpi .t{font-size:12.5px}
+  .kpi .d{font-size:11px;line-height:1.6}
+  .card{padding:14px 12px}
+  .card h3{font-size:14.5px}
+  /* hbar: label + value on one row, track full width below */
+  .hbar{grid-template-columns:1fr auto;grid-template-areas:"lbl val" "track track";row-gap:5px;padding:7px 4px}
+  .hbar .lbl{grid-area:lbl;white-space:normal;overflow:visible;text-overflow:clip}
+  .hbar .track{grid-area:track}
+  .hbar .val{grid-area:val}
+  /* Case-number search stacks comfortably */
+  .case-search{flex-direction:column;align-items:stretch;gap:10px;padding:13px 12px}
+  .case-search .cs-main{min-width:0}
+  .case-search input{min-height:52px}
+  .case-search .cs-count{display:flex;align-items:baseline;gap:8px;text-align:right;padding-bottom:0}
+  .case-search .cs-count b{display:inline;font-size:22px}
+  .case-search #caseClear{width:100%;justify-content:center;min-height:44px}
+  .table-tools{gap:8px}
+  .table-tools .dd{flex:1 1 100%;min-width:0!important}
+  .table-tools label{flex:1}
+  .table-tools select{width:100%}
+  .table-tools .btn{flex:1;justify-content:center;min-height:44px}
+  .table-tools h3{flex:1 1 100%}
+  .op-card .det{gap:7px 10px}
+  .op-card .det>span{font-size:12px}
+  .insight{padding:11px 12px}
+  .insight p{font-size:13px}
+  .drow .k{flex-basis:44%}
+  .result-line{font-size:12.5px;line-height:1.8}
+}
+@media (max-width:360px){
+  .kpis{grid-template-columns:1fr}
+  .kpi .v{font-size:22px}
+  .op-card .det{grid-template-columns:1fr}
+  .topbar .btn{flex:1 1 44%}
+}
 </style>
 </head>
 <body>
@@ -326,6 +405,7 @@ table.mini tbody tr{cursor:pointer}
     </div>
 
     <section class="filters" aria-label="فلاتر البحث">
+      <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="true"><span class="ft-txt">إخفاء الفلاتر والبحث</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="row">
         <div class="fgroup" style="flex:1.4;min-width:190px"><label for="q">بحث فوري (رقم حالة، أمر عمل، وصف…)</label><input type="search" id="q" placeholder="ابحث في كل الحقول…"></div>
         <div class="fgroup"><label for="dFrom">تاريخ الإنشاء — من</label><input type="date" id="dFrom"></div>
@@ -392,6 +472,11 @@ table.mini tbody tr{cursor:pointer}
     </div>
   </main>
 </div>
+
+<nav class="bnav" id="bottomNav" aria-label="التنقل السفلي">
+  <button type="button" data-view="dashboard" class="active"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة المعلومات</span></button>
+  <button type="button" data-view="operations"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>سجل العمليات</span></button>
+</nav>
 
 <div class="drawer-scrim" id="drawerScrim"></div>
 <aside class="drawer" id="drawer" aria-label="تفاصيل العملية"></aside>
@@ -510,7 +595,8 @@ function donut(el, entries, opts){
 function comboChart(el, months){
   el.innerHTML="";
   if(!months.length){ el.innerHTML='<div class="empty"><div class="big">لا توجد بيانات زمنية</div></div>'; return; }
-  const W=760,H=290,pl=14,pr=52,pb=46,pt=16, iw=W-pl-pr, ih=H-pt-pb;
+  const availW=el.clientWidth||760;
+  const W=Math.max(330,Math.min(760,availW)),H=290,pl=14,pr=52,pb=46,pt=16, iw=W-pl-pr, ih=H-pt-pb;
   const maxC=Math.max(...months.map(m=>m.count)), maxA=Math.max(...months.map(m=>m.amount));
   const svgNS="http://www.w3.org/2000/svg"; const svg=document.createElementNS(svgNS,"svg");
   svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("width","100%");
@@ -844,13 +930,13 @@ $("#printBtn").addEventListener("click",()=>{
 /* ================= التنقل والمظهر ================= */
 const TITLES={dashboard:["لوحة المعلومات التنفيذية","نظرة شاملة على عمليات الصيانة المدفوعة — مشروع ميفيدا"],operations:["سجل العمليات","كل حقول العمليات ظاهرة في الجدول نفسه — ابحث مباشرة برقم الحالة (Case Number)"]};
 function switchView(v){
-  $$("#mainNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  $$("button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   $$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
   $("#viewTitle").textContent=TITLES[v][0]; $("#viewSub").textContent=TITLES[v][1];
   $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show");
   window.scrollTo({top:0,behavior:"smooth"});
 }
-$$("#mainNav button").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+$$("button[data-view]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
 $("#menuBtn").addEventListener("click",()=>{ $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); });
 $("#scrim").addEventListener("click",()=>{ $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show"); });
 $("#collapseBtn").addEventListener("click",()=>{ const sb=$("#sidebar"); sb.classList.toggle("collapsed"); $("#collapseBtn").textContent=sb.classList.contains("collapsed")?"توسيع القائمة":"طي القائمة"; });
@@ -865,6 +951,31 @@ function renderAll(){ const st=stats(filtered); renderDashboard(st); renderTable
 (function boot(){
   renderAll();
   setTimeout(()=>$("#splash").classList.add("hide"),650);
+})();
+</script>
+<script>
+"use strict";
+/* ================= تحسينات الموبايل ================= */
+(function(){
+  var toggle=document.getElementById("filtersToggle"), box=document.querySelector(".filters");
+  function setCollapsed(c){
+    box.classList.toggle("collapsed",c);
+    toggle.setAttribute("aria-expanded",String(!c));
+    toggle.querySelector(".ft-txt").textContent=c?"إظهار الفلاتر والبحث":"إخفاء الفلاتر والبحث";
+  }
+  if(window.matchMedia("(max-width: 900px)").matches) setCollapsed(true);
+  toggle.addEventListener("click",function(){ setCollapsed(!box.classList.contains("collapsed")); });
+  var bm=document.getElementById("bnavMenu");
+  if(bm) bm.addEventListener("click",function(){
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("scrim").classList.add("show");
+  });
+  var lastW=window.innerWidth, t=null;
+  window.addEventListener("resize",function(){
+    if(Math.abs(window.innerWidth-lastW)<40) return;
+    lastW=window.innerWidth; clearTimeout(t);
+    t=setTimeout(function(){ if(typeof renderAll==="function") renderAll(); },250);
+  });
 })();
 </script>
 </body>
