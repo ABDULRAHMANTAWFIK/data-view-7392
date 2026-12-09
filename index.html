@@ -70,7 +70,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .scrim{display:none}
 
 /* ---------- Topbar ---------- */
-.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar{position:relative;background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .topbar h1{font-size:20px;margin:0;font-weight:800}
 .topbar .sub{color:var(--ink2);font-size:12.5px}
 .topbar .spacer{flex:1}
@@ -204,15 +204,27 @@ td .cmt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;ove
 .pager button:disabled{opacity:.4;cursor:default}
 .pager .info{font-size:13px;color:var(--ink2);margin-inline-start:auto}
 .op-cards{display:none;flex-direction:column;gap:10px}
-.op-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);cursor:pointer;text-align:right;width:100%;font-family:inherit;color:var(--ink)}
-.op-card .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.op-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;text-align:right;color:var(--ink)}
+.op-head{display:block;width:100%;background:none;border:0;padding:14px;text-align:right;font-family:inherit;color:var(--ink);cursor:pointer}
+.op-head .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.op-head .cs{font-weight:800;font-size:14.5px}
 .op-card .amt{font-weight:800;font-size:16px;color:var(--navy)}
 [data-theme="dark"] .op-card .amt{color:var(--gold-bright)}
-.op-card .meta{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.8}
-.op-card .det{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;text-align:right}
+.op-head .desc{display:block;margin-top:7px;font-size:14px;font-weight:700;line-height:1.75}
+.op-head .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.op-head .dt{font-size:12.5px;color:var(--ink2);font-weight:600}
+.op-head .chev{margin-inline-start:auto;font-size:12px;color:var(--teal);font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.op-head .chev svg{transition:transform .2s ease;flex:0 0 14px}
+.op-card.open .chev svg{transform:rotate(180deg)}
+.op-full{border-top:1px solid var(--line);padding:2px 14px 14px;background:color-mix(in srgb,var(--surface2) 35%,var(--surface))}
+.op-card .det{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;text-align:right}
 .op-card .det>span{font-size:12.5px;line-height:1.6;word-break:break-word}
 .op-card .det b{display:block;color:var(--ink3);font-size:11px;font-weight:700}
 .op-card .det .full{grid-column:1/-1}
+.copy-btn{width:100%;justify-content:center;margin-top:13px;min-height:44px}
+.toast{position:fixed;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translate(-50%,14px);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:13.5px;font-weight:700;z-index:400;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;box-shadow:var(--shadow-lg);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:901px){.toast{bottom:26px}}
 .empty{padding:44px 20px;text-align:center;color:var(--ink2)}
 .empty .big{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px}
 
@@ -481,6 +493,7 @@ table.mini tbody tr{cursor:pointer}
 <div class="drawer-scrim" id="drawerScrim"></div>
 <aside class="drawer" id="drawer" aria-label="تفاصيل العملية"></aside>
 <div class="chart-tip" id="tip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printSheet"></div>
 <script>
 "use strict";
@@ -856,9 +869,26 @@ function renderTable(){
   tbody.querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>openDrawer(+tr.dataset.i)));
   const cards=$("#opCards");
   const fullCols=["prov","stype","sub","commentAr","comment"];
-  cards.innerHTML=slice.length? slice.map(r=>'<button type="button" class="op-card" data-i="'+r.i+'"><span class="r1"><span><b>حالة <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></b></span><span class="amt num">'+fmtM(r.price)+' ج</span></span><span class="det">'+vis.filter(c=>c.k!=="case"&&c.k!=="price").map(c=>'<span class="'+(fullCols.includes(c.k)?"full":"")+'"><b>'+c.t+'</b>'+esc(textVal(r,c.k))+"</span>").join("")+"</span></button>").join("")
+  const chevSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+  cards.innerHTML=slice.length? slice.map(r=>{
+    const badges=(r.s1?'<span class="badge paid">'+esc(r.s1)+'</span>':"")+(r.s2?'<span class="badge res">'+esc(r.s2)+'</span>':"");
+    const det=vis.filter(c=>c.k!=="case"&&c.k!=="price").map(c=>'<span class="'+(fullCols.includes(c.k)?"full":"")+'"><b>'+c.t+'</b>'+esc(textVal(r,c.k))+"</span>").join("");
+    return '<div class="op-card" data-i="'+r.i+'">'
+      +'<button type="button" class="op-head" aria-expanded="false">'
+      +'<span class="r1"><span class="cs">حالة <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></span><span class="amt num">'+fmtM(r.price)+' ج</span></span>'
+      +'<span class="desc">'+esc(r.commentAr||r.sub||"بدون وصف")+'</span>'
+      +'<span class="meta">'+badges+(r.created?'<span class="dt num">'+esc(r.created)+'</span>':"")+'<span class="chev">كل البيانات '+chevSvg+'</span></span>'
+      +'</button>'
+      +'<div class="op-full" hidden><div class="det">'+det+'</div>'
+      +'<button type="button" class="btn primary copy-btn" data-copy="'+r.i+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>نسخ بيانات العملية</button></div></div>';
+  }).join("")
     : '<div class="empty"><div class="big">لا توجد عمليات مطابقة</div>عدّل الفلاتر أو امسحها</div>';
-  cards.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>openDrawer(+b.dataset.i)));
+  cards.querySelectorAll(".op-head").forEach(h=>h.addEventListener("click",()=>{
+    const card=h.closest(".op-card"); const body=card.querySelector(".op-full");
+    const open=card.classList.toggle("open"); body.hidden=!open; h.setAttribute("aria-expanded",String(open));
+    h.querySelector(".chev").firstChild.textContent=open?"إخفاء ":"كل البيانات ";
+  }));
+  cards.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyOp(+b.dataset.copy,b)));
   $("#tblCount").textContent="— "+fmtN(rows.length)+" نتيجة";
   const pg=$("#pager"); let btns="";
   btns+='<button '+(page<=1?"disabled":"")+' data-pg="prev">السابق</button>';
@@ -878,6 +908,7 @@ function openDrawer(i){
   d.innerHTML='<header><button id="drawerClose" aria-label="إغلاق">✕</button><div class="case">حالة رقم <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></div><div class="wo">أمر العمل <span class="num ltr" style="display:inline-block">'+esc(r.wo||"—")+'</span> · '+esc(val(r.proj)||"مشروع غير مُدخل")+'</div></header>'
   +'<div class="amt-band"><span style="font-weight:700;color:var(--gold)">قيمة العملية</span><span class="v num">'+fmtM(r.price)+' <small style="font-size:12px">جنيه</small></span></div>'
   +'<div style="margin:14px 20px 0;display:flex;gap:7px;flex-wrap:wrap">'+(r.s1?'<span class="badge paid">'+esc(r.s1)+" — مدفوعة</span>":"")+(r.s2?'<span class="badge res">'+esc(r.s2)+" — مغلقة</span>":"")+(r.res?'<span class="badge '+(r.res==="Planned"?"plan":"grey")+'">'+esc(r.res)+"</span>":"")+"</div>"
+  +'<div style="margin:14px 20px 0"><button type="button" class="btn primary" id="drawerCopy" style="width:100%;justify-content:center;min-height:44px">نسخ بيانات العملية</button></div>'
   +'<div class="dgroup"><h4>بيانات الحالة</h4>'
   + drow("رقم الحالة", r._case) + drow("رقم أمر العمل", r.wo)
   + drow("حالة الدفع (Status)", r.s1) + drow("حالة الإغلاق (Status)", r.s2) + drow("كود الحل", r.res)
@@ -891,10 +922,33 @@ function openDrawer(i){
   +'<div class="dgroup"><h4>التعليق الأصلي كما ورد في التقرير</h4><div class="comment-box orig">'+(r.comment? esc(r.comment):'<span style="color:var(--ink3)">لا يوجد تعليق أصلي</span>')+'</div></div>';
   d.classList.add("show"); $("#drawerScrim").classList.add("show");
   $("#drawerClose").addEventListener("click",closeDrawer);
+  $("#drawerCopy").addEventListener("click",e=>copyOp(r.i,e.currentTarget));
 }
 function closeDrawer(){ $("#drawer").classList.remove("show"); $("#drawerScrim").classList.remove("show"); }
 $("#drawerScrim").addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); $$(".dd.open").forEach(d=>d.classList.remove("open")); } });
+
+/* ================= نسخ بيانات العملية ================= */
+let toastTimer=null;
+function showToast(msg){ const t=$("#toast"); if(!t) return; t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
+function opText(r){
+  const order=[["رقم الحالة","case"]].concat(EXPORT_COLS.filter(c=>c[1]!=="case"));
+  const lines=["بيانات العملية — حالة رقم "+(r._case||"—"),"———————————"];
+  order.forEach(c=>lines.push(c[0]+": "+textVal(r,c[1])));
+  return lines.join("\n");
+}
+function copyText(txt,done){
+  const fallback=()=>{ const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="0"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,ta.value.length); let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); if(ok) done(); else showToast("تعذّر النسخ التلقائي — انسخ البيانات يدويًا"); };
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(txt).then(done).catch(fallback); }
+  else fallback();
+}
+function copyOp(i,btn){
+  const r=DATA.find(x=>x.i===i); if(!r) return;
+  copyText(opText(r),()=>{
+    showToast("تم نسخ بيانات العملية — حالة "+(r._case||""));
+    if(btn){ const old=btn.innerHTML; btn.innerHTML="✓ تم النسخ"; btn.disabled=true; setTimeout(()=>{ btn.innerHTML=old; btn.disabled=false; },1800); }
+  });
+}
 
 /* ================= التصدير والطباعة ================= */
 const EXPORT_COLS=[["حالة الدفع (Status)","s1"],["مقدم الخدمة","prov"],["حالة الإغلاق (Status)","s2"],["كود الحل","res"],["رقم أمر العمل","wo"],["نوع الخدمة","stype"],["التصنيف الفرعي","sub"],["كود المشكلة","prob"],["المشروع","proj"],["كود موقع الوحدة","loc"],["إجمالي السعر","price"],["تاريخ الدفع","pdate"],["تاريخ ووقت الدفع","pdt"],["تاريخ إنشاء الحالة","created"],["تاريخ الإغلاق المتوقع","expclose"],["الوصف المختصر","commentAr"],["التعليق الأصلي","comment"],["رقم الحالة","case"]];
