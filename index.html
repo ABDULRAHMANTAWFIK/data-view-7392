@@ -167,7 +167,20 @@ svg text{font-family:var(--font)}
 .table-tools .spacer{flex:1}
 .table-tools select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:2400px}
+#opsTable th.stick,#opsTable td.stick{position:sticky;z-index:4;width:124px;min-width:124px;max-width:124px}
+#opsTable thead th.stick{z-index:6;background:var(--navy)}
+#opsTable tbody td.stick{background:var(--surface);box-shadow:-12px 0 16px -14px rgba(10,30,60,.5)}
+#opsTable tbody tr:nth-child(even) td.stick{background:color-mix(in srgb,var(--surface2) 45%,var(--surface))}
+#opsTable tbody tr:hover td.stick{background:var(--teal-soft)}
+.case-search{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.case-search .cs-main{flex:1;min-width:230px}
+.case-search label{display:block;font-size:14px;font-weight:800;color:var(--teal);margin-bottom:6px}
+.case-search input{width:100%;padding:11px 14px;font-size:17px;font-weight:700;border:1.5px solid var(--teal);border-radius:10px;background:var(--surface);color:var(--ink)}
+.case-search input:focus{outline:3px solid color-mix(in srgb,var(--teal) 30%,transparent);outline-offset:1px;border-color:var(--teal)}
+.case-search .cs-count{text-align:center;min-width:92px;padding-bottom:4px}
+.case-search .cs-count b{display:block;font-size:25px;font-weight:800;line-height:1.2;color:var(--teal)}
+.case-search .cs-count span{font-size:12px;color:var(--ink2);font-weight:700}
 thead th{background:var(--navy);color:#e8effa;text-align:right;padding:11px 12px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
 thead th:hover{background:var(--navy3)}
 thead th .arr{color:var(--gold-bright);font-size:11px}
@@ -195,6 +208,10 @@ td .cmt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;ove
 .op-card .amt{font-weight:800;font-size:16px;color:var(--navy)}
 [data-theme="dark"] .op-card .amt{color:var(--gold-bright)}
 .op-card .meta{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.8}
+.op-card .det{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;text-align:right}
+.op-card .det>span{font-size:12.5px;line-height:1.6;word-break:break-word}
+.op-card .det b{display:block;color:var(--ink3);font-size:11px;font-weight:700}
+.op-card .det .full{grid-column:1/-1}
 .empty{padding:44px 20px;text-align:center;color:var(--ink2)}
 .empty .big{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px}
 
@@ -226,6 +243,12 @@ table.mini tbody tr{cursor:pointer}
 
 /* Footer note */
 .foot-note{font-size:12px;color:var(--ink3);text-align:center;padding:4px 0 10px}
+.credit{text-align:center;font-size:12.5px;color:var(--ink2);padding:2px 0 16px;line-height:1.9}
+.credit a{color:var(--gold);font-weight:800;text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.credit a:hover{text-decoration:underline}
+.side-credit{margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#7e96b8;line-height:1.8}
+.side-credit a{color:var(--gold-bright);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.side-credit a:hover{text-decoration:underline}
 
 /* Print */
 #printSheet{display:none}
@@ -284,10 +307,9 @@ table.mini tbody tr{cursor:pointer}
     <nav id="mainNav">
       <button data-view="dashboard" class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة المعلومات</span></button>
       <button data-view="operations"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>سجل العمليات</span></button>
-      <button data-view="services"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>تحليل الخدمات</span></button>
     </nav>
     <button class="collapse-btn" id="collapseBtn">طي القائمة</button>
-    <div class="side-foot">مصدر البيانات: تقرير Fawry — Mivida Scheduled<br><span class="num" id="sideMeta"></span></div>
+    <div class="side-foot">مصدر البيانات: تقرير Fawry — Mivida Scheduled<br><span class="num" id="sideMeta"></span><div class="side-credit">تم التصميم والتطوير بواسطة<br><a href="https://wa.me/201122766913" target="_blank" rel="noopener">eng abdulrahman tawfik</a><br>© eng abdulrahman tawfik</div></div>
   </aside>
 
   <main>
@@ -342,6 +364,14 @@ table.mini tbody tr{cursor:pointer}
       <!-- ===== Operations ===== -->
       <section class="view" id="view-operations">
         <div class="card">
+          <div class="case-search">
+            <div class="cs-main">
+              <label for="caseQ">بحث برقم الحالة — Case Number</label>
+              <input type="search" id="caseQ" inputmode="numeric" autocomplete="off" class="num" placeholder="اكتب رقم الحالة كاملًا أو جزءًا منه… مثال: 1618585">
+            </div>
+            <div class="cs-count"><b class="num" id="caseCount">—</b><span>نتيجة مطابقة</span></div>
+            <button class="btn" id="caseClear" type="button" hidden>مسح البحث</button>
+          </div>
           <div class="table-tools">
             <h3 style="margin:0">سجل العمليات</h3>
             <span class="hint" style="margin:0" id="tblCount"></span>
@@ -358,21 +388,8 @@ table.mini tbody tr{cursor:pointer}
         </div>
       </section>
 
-      <!-- ===== Services ===== -->
-      <section class="view" id="view-services">
-        <div class="grid2">
-          <div class="card"><h3>توزيع أنواع المشكلات</h3><div class="hint">حسب Problem Code Name — اضغط على أي مشكلة لعرض عملياتها</div><div id="chProb"></div></div>
-          <div class="card"><h3>المبالغ الشهرية — اتجاه القيمة</h3><div class="hint">إجمالي قيمة العمليات حسب شهر إنشاء الحالة</div><div id="chArea"></div></div>
-        </div>
-        <div class="grid2">
-          <div class="card"><h3>الأكثر استهلاكًا للتكلفة</h3><div class="hint">التصنيفات الفرعية الأعلى من حيث إجمالي المبالغ — اضغط للتصفية</div><div id="chCostSub"></div></div>
-          <div class="card"><h3>الأقل تكرارًا</h3><div class="hint">التصنيفات الفرعية الأقل عددًا ضمن النتائج الحالية</div><div id="chLeastSub"></div></div>
-        </div>
-        <div class="card"><h3>مقارنة الخدمات — التصنيفات الفرعية</h3><div class="hint">العدد، إجمالي المبالغ، المتوسط، وأعلى عملية لكل تصنيف — اضغط على أي صف لعرض عملياته</div><div style="overflow-x:auto"><table class="mini" id="svcTable"><thead><tr><th>التصنيف الفرعي</th><th>العمليات</th><th>إجمالي المبالغ</th><th>متوسط العملية</th><th>أعلى عملية</th><th>الحصة من الإجمالي</th></tr></thead><tbody></tbody></table></div></div>
-        <div class="card"><h3>مقارنة أنواع الخدمات (Service Type)</h3><div class="hint">العدد والإجمالي والمتوسط لكل نوع خدمة مسجل</div><div style="overflow-x:auto"><table class="mini" id="typeTable"><thead><tr><th>نوع الخدمة</th><th>العمليات</th><th>إجمالي المبالغ</th><th>متوسط العملية</th><th>الحصة من الإجمالي</th></tr></thead><tbody></tbody></table></div></div>
-      </section>
-
       <div class="foot-note">جميع الأرقام محسوبة مباشرة من سجلات التقرير الأصلي (198 عملية) دون أي تعديل على القيم أو المعرفات أو التواريخ. عمودا Status الأصليان محفوظان كحقلين منفصلين: حالة الدفع وحالة الإغلاق.</div>
+      <div class="credit">تم التصميم والتطوير بواسطة <a href="https://wa.me/201122766913" target="_blank" rel="noopener">eng abdulrahman tawfik</a><br>© eng abdulrahman tawfik — جميع الحقوق محفوظة</div>
     </div>
   </main>
 </div>
@@ -418,7 +435,8 @@ const MONTH_AR={ "01":"يناير","02":"فبراير","03":"مارس","04":"أ�
 const monthLbl=k=>{ if(!k) return "بدون تاريخ"; const [y,m]=k.split("-"); return MONTH_AR[m]+" "+y; };
 
 /* ================= حالة الفلاتر ================= */
-const F={ q:"", from:null, to:null, stypes:new Set(), subs:new Set(), probs:new Set(), pays:new Set(), closes:new Set(), provs:new Set() };
+const F={ q:"", caseQ:"", from:null, to:null, stypes:new Set(), subs:new Set(), probs:new Set(), pays:new Set(), closes:new Set(), provs:new Set() };
+const normNum=s=>String(s||"").replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[^0-9]/g,"");
 let filtered=DATA.slice();
 function applyFilters(){
   const q=F.q.trim().toLowerCase();
@@ -432,6 +450,7 @@ function applyFilters(){
     if(F.closes.size && !F.closes.has(val(r.res)||"__empty")) return false;
     if(F.provs.size && !F.provs.has(val(r.prov)||"__empty")) return false;
     if(q){ const hay=[r._case,r.wo,r.stype,r.sub,r.prob,r.proj,r.loc,r.comment,r.commentAr,r.s1,r.s2,r.res,r.prov].join(" ").toLowerCase(); if(!hay.includes(q)) return false; }
+    if(F.caseQ){ const cq=normNum(F.caseQ); if(cq && !r._case.includes(cq)) return false; }
     return true;
   });
   page=1; renderAll();
@@ -593,6 +612,10 @@ function renderChips(){
       const dd=document.querySelector('[data-dd="'+k+'"]'); if(dd){ dd.querySelectorAll("input[data-v]").forEach(cb=>{ if(cb.dataset.v===v) cb.checked=false; }); }
       const def=DD_DEFS.find(d=>d.id===k); if(def) syncDD(def); applyFilters(); });
     box.appendChild(c); }); });
+  if(F.caseQ){ const c=document.createElement("span"); c.className="chip";
+    c.innerHTML="رقم الحالة: <span class='num ltr' style='display:inline-block'>"+esc(F.caseQ)+"</span> <button type=\"button\" aria-label=\"إزالة\">×</button>";
+    c.querySelector("button").addEventListener("click",()=>{ F.caseQ=""; const cq=$("#caseQ"); if(cq) cq.value=""; renderChips(); applyFilters(); });
+    box.appendChild(c); }
   if(F.from||F.to){ const c=document.createElement("span"); c.className="chip";
     c.innerHTML="التاريخ: "+(F.from?F.from.toLocaleDateString("en-GB"):"…")+" ← "+(F.to?F.to.toLocaleDateString("en-GB"):"…")+' <button type="button" aria-label="إزالة">×</button>';
     c.querySelector("button").addEventListener("click",()=>{ F.from=F.to=null; $("#dFrom").value=""; $("#dTo").value=""; renderChips(); applyFilters(); });
@@ -601,10 +624,12 @@ function renderChips(){
   $("#resultLine").innerHTML="عرض <b class='num'>"+fmtN(filtered.length)+"</b> من <b class='num'>"+fmtN(DATA.length)+"</b> عملية — إجمالي القيمة المعروضة: <b class='num'>"+fmtM(st.total)+" جنيه</b>";
 }
 $("#q").addEventListener("input",e=>{ F.q=e.target.value; applyFilters(); });
+$("#caseQ").addEventListener("input",e=>{ F.caseQ=e.target.value; applyFilters(); });
+$("#caseClear").addEventListener("click",()=>{ F.caseQ=""; $("#caseQ").value=""; applyFilters(); $("#caseQ").focus(); });
 $("#dFrom").addEventListener("change",e=>{ F.from=e.target.value? new Date(e.target.value+"T00:00:00"):null; renderChips(); applyFilters(); });
 $("#dTo").addEventListener("change",e=>{ F.to=e.target.value? new Date(e.target.value+"T23:59:59"):null; renderChips(); applyFilters(); });
 $("#clearBtn").addEventListener("click",()=>{
-  F.q=""; F.from=F.to=null; $("#q").value=""; $("#dFrom").value=""; $("#dTo").value="";
+  F.q=""; F.caseQ=""; F.from=F.to=null; $("#q").value=""; $("#caseQ").value=""; $("#dFrom").value=""; $("#dTo").value="";
   DD_DEFS.forEach(def=>{ F[def.id].clear(); const dd=document.querySelector('[data-dd="'+def.id+'"]'); if(dd) dd.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false); syncDD(def); });
   renderChips(); applyFilters();
 });
@@ -689,12 +714,12 @@ function syncAllDD(){ DD_DEFS.forEach(syncDD); }
 const COLS=[
   {k:"case", t:"رقم الحالة", on:true},{k:"wo", t:"رقم أمر العمل", on:true},
   {k:"s1", t:"حالة الدفع (Status)", on:true},{k:"s2", t:"حالة الإغلاق (Status)", on:true},
-  {k:"res", t:"كود الحل", on:false},{k:"prov", t:"مقدم الخدمة", on:false},
+  {k:"res", t:"كود الحل", on:true},{k:"prov", t:"مقدم الخدمة", on:true},
   {k:"stype", t:"نوع الخدمة", on:true},{k:"sub", t:"التصنيف الفرعي", on:true},
-  {k:"prob", t:"كود المشكلة", on:false},{k:"proj", t:"المشروع", on:false},{k:"loc", t:"كود موقع الوحدة", on:false},
-  {k:"price", t:"إجمالي السعر (جنيه)", on:true},{k:"pdate", t:"تاريخ الدفع", on:false},{k:"pdt", t:"تاريخ ووقت الدفع", on:false},
-  {k:"created", t:"تاريخ إنشاء الحالة", on:true},{k:"expclose", t:"تاريخ الإغلاق المتوقع", on:false},
-  {k:"commentAr", t:"الوصف المختصر (Comment)", on:true}
+  {k:"prob", t:"كود المشكلة", on:true},{k:"proj", t:"المشروع", on:true},{k:"loc", t:"كود موقع الوحدة", on:true},
+  {k:"price", t:"إجمالي السعر (جنيه)", on:true},{k:"pdate", t:"تاريخ الدفع", on:true},{k:"pdt", t:"تاريخ ووقت الدفع", on:true},
+  {k:"created", t:"تاريخ إنشاء الحالة", on:true},{k:"expclose", t:"تاريخ الإغلاق المتوقع", on:true},
+  {k:"commentAr", t:"الوصف المختصر (Comment)", on:true},{k:"comment", t:"التعليق الأصلي", on:true}
 ];
 let page=1, pageSize=25, sortKey="created", sortDir=-1;
 const colPanel=$("#colPanel");
@@ -709,6 +734,7 @@ function cellVal(r,k){
   if(k==="s2") return r.s2? '<span class="badge res">'+esc(r.s2)+'</span>' : EMPTY;
   if(k==="res") return r.res==="Planned"? '<span class="badge plan">Planned</span>' : (r.res? '<span class="badge grey">'+esc(r.res)+'</span>' : EMPTY);
   if(k==="commentAr") return r.commentAr? '<span class="cmt" title="'+esc(r.comment||r.commentAr)+'">'+esc(r.commentAr)+'</span>' : '<span style="color:var(--ink3)">بدون وصف</span>';
+  if(k==="comment") return r.comment? '<span class="cmt" title="'+esc(r.comment)+'">'+esc(r.comment)+'</span>' : '<span style="color:var(--ink3)">بدون تعليق</span>';
   if(k==="case"||k==="wo") return '<span class="num ltr" style="display:inline-block">'+esc(r[k])+'</span>';
   const v=val(r[k]); return v? esc(v) : '<span style="color:var(--ink3)">'+EMPTY+'</span>';
 }
@@ -720,19 +746,32 @@ function sortRows(rows){
     x=String(a[k]??""); y=String(b[k]??""); return x.localeCompare(y,"en")*sortDir;
   });
 }
+function textVal(r,k){
+  if(k==="price") return r.price==null? "—" : fmtM(r.price)+" جنيه";
+  if(k==="case") return r._case||"—";
+  const v=val(r[k]); return v? String(v):"—";
+}
 function renderTable(){
   const rows=sortRows(filtered); const vis=COLS.filter(c=>c.on);
+  const caseW=vis.some(c=>c.k==="case")?124:0;
+  const sAttr=(k,base)=>{ let cls=(base||""); let sty="";
+    if(k==="case"){ cls+=" stick"; sty=' style="inset-inline-start:0"'; }
+    else if(k==="wo"){ cls+=" stick"; sty=' style="inset-inline-start:'+caseW+'px"'; }
+    return (cls.trim()? ' class="'+cls.trim()+'"':"")+sty; };
+  const cc=$("#caseCount"); if(cc) cc.textContent=fmtN(rows.length);
+  const ccl=$("#caseClear"); if(ccl) ccl.hidden=!F.caseQ;
   const thead=$("#opsTable thead");
-  thead.innerHTML="<tr>"+vis.map(c=>'<th data-k="'+c.k+'">'+c.t+(sortKey===c.k? ' <span class="arr">'+(sortDir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
+  thead.innerHTML="<tr>"+vis.map(c=>'<th data-k="'+c.k+'"'+sAttr(c.k)+">"+c.t+(sortKey===c.k? ' <span class="arr">'+(sortDir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
   thead.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{ const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; } renderTable(); }));
   const pages=Math.max(1,Math.ceil(rows.length/pageSize)); if(page>pages) page=pages;
   const slice=rows.slice((page-1)*pageSize, page*pageSize);
   const tbody=$("#opsTable tbody");
-  tbody.innerHTML=slice.length? slice.map(r=>"<tr data-i='"+r.i+"'>"+vis.map(c=>'<td class="'+(c.k==="price"?"money":"")+'">'+cellVal(r,c.k)+"</td>").join("")+"</tr>").join("")
+  tbody.innerHTML=slice.length? slice.map(r=>"<tr data-i='"+r.i+"'>"+vis.map(c=>"<td"+sAttr(c.k,c.k==="price"?"money":"")+">"+cellVal(r,c.k)+"</td>").join("")+"</tr>").join("")
     : '<tr><td colspan="'+vis.length+'"><div class="empty"><div class="big">لا توجد عمليات مطابقة</div>عدّل الفلاتر أو امسحها لعرض نتائج أخرى</div></td></tr>';
   tbody.querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>openDrawer(+tr.dataset.i)));
   const cards=$("#opCards");
-  cards.innerHTML=slice.length? slice.map(r=>'<button type="button" class="op-card" data-i="'+r.i+'"><span class="r1"><span><b>حالة <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></b> · أمر عمل <span class="num ltr" style="display:inline-block">'+esc(r.wo||"—")+'</span></span><span class="amt num">'+fmtM(r.price)+' ج</span></span><span class="meta">'+esc(r.commentAr||"بدون وصف")+"<br>"+esc(val(r.sub)||"")+(r.created? " · أُنشئت "+esc(r.created):"")+'</span><span style="margin-top:7px;display:flex;gap:6px">'+(r.s1?'<span class="badge paid">'+esc(r.s1)+"</span>":"")+(r.s2?'<span class="badge res">'+esc(r.s2)+"</span>":"")+(r.res==="Planned"?'<span class="badge plan">Planned</span>':"")+"</span></button>").join("")
+  const fullCols=["prov","stype","sub","commentAr","comment"];
+  cards.innerHTML=slice.length? slice.map(r=>'<button type="button" class="op-card" data-i="'+r.i+'"><span class="r1"><span><b>حالة <span class="num ltr" style="display:inline-block">'+esc(r._case)+'</span></b></span><span class="amt num">'+fmtM(r.price)+' ج</span></span><span class="det">'+vis.filter(c=>c.k!=="case"&&c.k!=="price").map(c=>'<span class="'+(fullCols.includes(c.k)?"full":"")+'"><b>'+c.t+'</b>'+esc(textVal(r,c.k))+"</span>").join("")+"</span></button>").join("")
     : '<div class="empty"><div class="big">لا توجد عمليات مطابقة</div>عدّل الفلاتر أو امسحها</div>';
   cards.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>openDrawer(+b.dataset.i)));
   $("#tblCount").textContent="— "+fmtN(rows.length)+" نتيجة";
@@ -772,31 +811,6 @@ function closeDrawer(){ $("#drawer").classList.remove("show"); $("#drawerScrim")
 $("#drawerScrim").addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); $$(".dd.open").forEach(d=>d.classList.remove("open")); } });
 
-/* ================= تحليل الخدمات ================= */
-function renderServices(){
-  const probMap=groupCount(filtered,r=>val(r.prob)||"غير مُدخل");
-  donut($("#chProb"), Array.from(probMap.entries()).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v,onClick:()=>gotoOps(()=>{F.probs.clear();F.probs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
-  areaChart($("#chArea"), monthlyAgg(filtered));
-  const costMap=groupSum(filtered,r=>val(r.sub)||"غير مُدخل");
-  hbars($("#chCostSub"), Array.from(costMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({label:k,value:v,display:fmtM(v),sub:"جنيه",onClick:()=>gotoOps(()=>{F.subs.clear();F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})), {gold:true});
-  const subMap=groupCount(filtered,r=>val(r.sub)||"غير مُدخل");
-  const least=Array.from(subMap.entries()).sort((a,b)=>a[1]-b[1]).slice(0,8);
-  hbars($("#chLeastSub"), least.map(([k,v])=>({label:k,value:v,display:fmtN(v),sub:"عملية",onClick:()=>gotoOps(()=>{F.subs.clear();F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD();})})));
-  const st=stats(filtered);
-  const rowsBySub={}; filtered.forEach(r=>{ const k=val(r.sub)||"غير مُدخل"; (rowsBySub[k]=rowsBySub[k]||[]).push(r); });
-  const svcBody=$("#svcTable tbody");
-  svcBody.innerHTML=Object.entries(rowsBySub).sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>{
-    const tot=rs.reduce((a,r)=>a+(r.price||0),0); const mx=Math.max(...rs.map(r=>r.price||0));
-    return '<tr data-k="'+esc(k)+'"><td>'+esc(k)+'</td><td class="num">'+fmtN(rs.length)+'</td><td class="num">'+fmtM(tot)+'</td><td class="num">'+fmtM(rs.length?tot/rs.length:0)+'</td><td class="num">'+fmtM(mx)+'</td><td class="num">'+fmtP(tot,st.total)+"</td></tr>"; }).join("") || '<tr><td colspan="6"><div class="empty"><div class="big">لا توجد بيانات</div></div></td></tr>';
-  svcBody.querySelectorAll("tr[data-k]").forEach(tr=>tr.addEventListener("click",()=>gotoOps(()=>{ const k=tr.dataset.k; F.subs.clear(); F.subs.add(k==="غير مُدخل"?"__empty":k); syncAllDD(); })));
-  const rowsByType={}; filtered.forEach(r=>{ const k=val(r.stype)||"غير مُدخل"; (rowsByType[k]=rowsByType[k]||[]).push(r); });
-  const typeBody=$("#typeTable tbody");
-  typeBody.innerHTML=Object.entries(rowsByType).sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>{
-    const tot=rs.reduce((a,r)=>a+(r.price||0),0);
-    return '<tr data-k="'+esc(k)+'"><td>'+esc(k)+'</td><td class="num">'+fmtN(rs.length)+'</td><td class="num">'+fmtM(tot)+'</td><td class="num">'+fmtM(rs.length?tot/rs.length:0)+'</td><td class="num">'+fmtP(tot,st.total)+"</td></tr>"; }).join("") || '<tr><td colspan="5"><div class="empty"><div class="big">لا توجد بيانات</div></div></td></tr>';
-  typeBody.querySelectorAll("tr[data-k]").forEach(tr=>tr.addEventListener("click",()=>gotoOps(()=>{ const k=tr.dataset.k; F.stypes.clear(); F.stypes.add(k==="غير مُدخل"?"__empty":k); syncAllDD(); })));
-}
-
 /* ================= التصدير والطباعة ================= */
 const EXPORT_COLS=[["حالة الدفع (Status)","s1"],["مقدم الخدمة","prov"],["حالة الإغلاق (Status)","s2"],["كود الحل","res"],["رقم أمر العمل","wo"],["نوع الخدمة","stype"],["التصنيف الفرعي","sub"],["كود المشكلة","prob"],["المشروع","proj"],["كود موقع الوحدة","loc"],["إجمالي السعر","price"],["تاريخ الدفع","pdate"],["تاريخ ووقت الدفع","pdt"],["تاريخ إنشاء الحالة","created"],["تاريخ الإغلاق المتوقع","expclose"],["الوصف المختصر","commentAr"],["التعليق الأصلي","comment"],["رقم الحالة","case"]];
 function download(name, content, type){ const b=new Blob([content],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },400); }
@@ -829,7 +843,7 @@ $("#printBtn").addEventListener("click",()=>{
 });
 
 /* ================= التنقل والمظهر ================= */
-const TITLES={dashboard:["لوحة المعلومات التنفيذية","نظرة شاملة على عمليات الصيانة المدفوعة — مشروع ميفيدا"],operations:["سجل العمليات","جميع عمليات التقرير بكل حقولها الأصلية — اضغط على أي عملية لعرض تفاصيلها"],services:["تحليل الخدمات والمشكلات","مقارنة التصنيفات وأنواع الخدمات من حيث التكرار والتكلفة"]};
+const TITLES={dashboard:["لوحة المعلومات التنفيذية","نظرة شاملة على عمليات الصيانة المدفوعة — مشروع ميفيدا"],operations:["سجل العمليات","كل حقول العمليات ظاهرة في الجدول نفسه — ابحث مباشرة برقم الحالة (Case Number)"]};
 function switchView(v){
   $$("#mainNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   $$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
@@ -848,7 +862,7 @@ $("#collapseBtn").addEventListener("click",()=>{ const sb=$("#sidebar"); sb.clas
 })();
 
 /* ================= الإقلاع ================= */
-function renderAll(){ const st=stats(filtered); renderDashboard(st); renderTable(); renderServices(); renderChips(); }
+function renderAll(){ const st=stats(filtered); renderDashboard(st); renderTable(); renderChips(); }
 (function boot(){
   const dates=DATA.map(r=>r._cd).filter(Boolean).sort((a,b)=>a-b);
   $("#sideMeta").textContent=DATA.length+" عملية · "+(dates.length? dates[0].toLocaleDateString("en-GB")+" — "+dates[dates.length-1].toLocaleDateString("en-GB") : "");
