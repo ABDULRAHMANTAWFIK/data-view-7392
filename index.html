@@ -309,7 +309,7 @@ table.mini tbody tr{cursor:pointer}
       <button data-view="operations"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>سجل العمليات</span></button>
     </nav>
     <button class="collapse-btn" id="collapseBtn">طي القائمة</button>
-    <div class="side-foot">مصدر البيانات: تقرير Fawry — Mivida Scheduled<br><span class="num" id="sideMeta"></span><div class="side-credit">تم التصميم والتطوير بواسطة<br><a href="https://wa.me/201122766913" target="_blank" rel="noopener">eng abdulrahman tawfik</a><br>© eng abdulrahman tawfik</div></div>
+    <div class="side-foot"><div class="side-credit" style="margin-top:0;padding-top:0;border-top:0">تم التصميم والتطوير بواسطة<br><a href="https://wa.me/201122766913" target="_blank" rel="noopener">eng abdulrahman tawfik</a><br>© eng abdulrahman tawfik</div></div>
   </aside>
 
   <main>
@@ -388,7 +388,6 @@ table.mini tbody tr{cursor:pointer}
         </div>
       </section>
 
-      <div class="foot-note">جميع الأرقام محسوبة مباشرة من سجلات التقرير الأصلي (198 عملية) دون أي تعديل على القيم أو المعرفات أو التواريخ. عمودا Status الأصليان محفوظان كحقلين منفصلين: حالة الدفع وحالة الإغلاق.</div>
       <div class="credit">تم التصميم والتطوير بواسطة <a href="https://wa.me/201122766913" target="_blank" rel="noopener">eng abdulrahman tawfik</a><br>© eng abdulrahman tawfik — جميع الحقوق محفوظة</div>
     </div>
   </main>
@@ -864,8 +863,6 @@ $("#collapseBtn").addEventListener("click",()=>{ const sb=$("#sidebar"); sb.clas
 /* ================= الإقلاع ================= */
 function renderAll(){ const st=stats(filtered); renderDashboard(st); renderTable(); renderChips(); }
 (function boot(){
-  const dates=DATA.map(r=>r._cd).filter(Boolean).sort((a,b)=>a-b);
-  $("#sideMeta").textContent=DATA.length+" عملية · "+(dates.length? dates[0].toLocaleDateString("en-GB")+" — "+dates[dates.length-1].toLocaleDateString("en-GB") : "");
   renderAll();
   setTimeout(()=>$("#splash").classList.add("hide"),650);
 })();
